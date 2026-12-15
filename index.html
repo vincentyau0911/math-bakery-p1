@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>甜甜嘅數學魔法甜品屋｜小一愉快數學課程</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%81%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="nav-home-brand">
+        <span class="brand-logo">🧁</span>
+        <span class="brand-text">
+          <strong>甜甜嘅數學魔法甜品屋</strong>
+          <small>香港小一 P1 互動數學課程（1A &amp; 1B）</small>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="主導覽">
+        <button type="button" class="nav-pill active" data-nav="home">🗺️ 冒險地圖</button>
+        <button type="button" class="nav-pill" data-nav="stickers">🏆 甜品貼紙簿</button>
+        <a class="nav-pill nav-link" href="printables.html" target="_blank" rel="noopener">🖨️ 列印學習單</a>
+        <button type="button" class="nav-pill" data-nav="parents">👨‍👩‍👧 家長專區</button>
+      </nav>
+
+      <div class="audio-toggles">
+        <div class="lang-switch" role="group" aria-label="語音語言選擇">
+          <button type="button" class="lang-opt active" data-voice-lang="zh-HK" title="切換為中文（廣東話）語音">中文(廣東話)</button>
+          <button type="button" class="lang-opt" data-voice-lang="zh-CN" title="切換為普通話語音">普通話</button>
+        </div>
+        <button type="button" class="toggle-btn" id="btn-voice-toggle" title="開關語音朗讀">🗣️ 語音：開</button>
+        <button type="button" class="toggle-btn" id="btn-sound-toggle" title="開關遊戲音效">🔔 音效：開</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-root" class="app-root"></main>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <footer class="app-footer">
+    <p>🎂 為 6 歲的甜甜小廚師度身設計 · 教材依據：《現代小學數學》小一 1A &amp; 1B 課程</p>
+  </footer>
+
+  <script src="data/curriculum.js"></script>
+  <script src="js/manipulatives.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

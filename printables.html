@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>甜甜嘅 A4 繪本數學學習單與 DIY 教具</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%81%3C/text%3E%3C/svg%3E" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #FFF9F2;
+      color: #3D314A;
+    }
+    .print-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      border-bottom: 2px solid #F0E4D8;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid #F0E4D8;
+      background: #FFF2E6;
+      color: #3D314A;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #FF7A90;
+      border-color: #FF7A90;
+      color: #fff;
+    }
+    .sheet {
+      width: 210mm;
+      min-height: 280mm;
+      margin: 18px auto;
+      background: #fff;
+      border: 2px solid #EBDCD0;
+      border-radius: 16px;
+      padding: 14mm;
+      page-break-after: always;
+      box-shadow: 0 8px 24px rgba(61, 49, 74, 0.08);
+    }
+    .sheet:last-child { page-break-after: auto; }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px dashed #FFD1DC;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .sheet-head h1 { margin: 0; font-size: 21px; }
+    .sheet-head span {
+      background: #FFF4D2;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .stamp-box {
+      border: 2.5px dashed #F472B6;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      min-height: 118px;
+      background: #FFFBFD;
+    }
+    .stamp-box strong { display: block; font-size: 15px; margin-bottom: 6px; }
+    .stamp-circle {
+      width: 58px;
+      height: 58px;
+      margin: 6px auto 0;
+      border-radius: 50%;
+      border: 2px dotted #D1D5DB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+    .cert-box {
+      margin-top: 18px;
+      border: 3px solid #FFB703;
+      background: #FFFDF4;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+    .work-box {
+      border: 2px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #FFFDFB;
+    }
+    .work-box h3 { margin: 0 0 8px; font-size: 16px; }
+    .blank {
+      display: inline-block;
+      width: 44px;
+      border-bottom: 2px solid #3D314A;
+      text-align: center;
+      margin: 0 4px;
+    }
+    .hundred-print {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .hundred-print td {
+      border: 1.5px solid #9CA3AF;
+      text-align: center;
+      height: 34px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .vgrid-row {
+      display: flex;
+      justify-content: space-around;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .v-card {
+      border: 2px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      width: 31%;
+      text-align: center;
+    }
+    .v-table {
+      margin: 6px auto;
+      border-collapse: collapse;
+    }
+    .v-table td, .v-table th {
+      width: 34px;
+      height: 32px;
+      border: 1.5px solid #94A3B8;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      position: relative;
+    }
+    .v-table th { font-size: 12px; background: #F8FAFC; height: 24px; }
+    .carry-dot {
+      position: absolute;
+      right: 2px;
+      bottom: 1px;
+      width: 11px;
+      height: 11px;
+      border: 1px dashed #2563EB;
+      border-radius: 50%;
+    }
+    @media print {
+      body { background: #fff; }
+      .print-toolbar { display: none; }
+      .sheet {
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        width: auto;
+        min-height: auto;
+        padding: 4mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <div>
+      <strong>🖨️ 甜甜的 A4 繪本數學學習單與 DIY 教具（共 6 頁）</strong>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="index.html">⬅ 返回互動課程</a>
+      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ 立即列印全部 6 頁</button>
+    </div>
+  </div>
+
+  <!-- Sheet 1: Sticker Stamp Card -->
+  <section class="sheet">
+    <div class="sheet-head">
+      <h1>🌟 第 1 頁：甜甜嘅小一數學闖關集星卡</h1>
+      <span>姓名：甜甜小廚師</span>
+    </div>
+    <p>每完成一個單元的故事、互動教具和闖關挑戰，就可以請爸爸媽媽喺下面蓋一個可愛印仔或貼一張貼紙！</p>
+    <div class="stamp-grid">
+      <div class="stamp-box"><strong>1A 單元 1 · 基本加法</strong><small>士多啤梨蛋糕徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1A 單元 2 · 基本減法</strong><small>金黃菠蘿包徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1A 單元 3 · 立體圖形</strong><small>積木火車徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1A 單元 4 · 100 以內的數</strong><small>彩虹算柱徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1B 單元 5 · 數數方法</strong><small>金色響鈴徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1B 單元 6 · 時間</strong><small>小鯨魚時鐘徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1B 單元 7 · 兩位數加法</strong><small>進位城堡徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1B 單元 8 · 分類方法</strong><small>彩虹糖果籃徽章</small><div class="stamp-circle">貼紙位</div></div>
+      <div class="stamp-box"><strong>1B 單元 9 · 平面圖形</strong><small>彩色七巧板徽章</small><div class="stamp-circle">貼紙位</div></div>
+    </div>
+    <div class="cert-box">
+      <h2 style="margin:0 0 6px">🏆 數學魔法甜品屋小大廚獎狀</h2>
+      <p style="margin:6px 0">特此嘉許 <strong>甜甜</strong> 愉快完成小一 P1 數學 1A &amp; 1B 全部挑戰！</p>
+      <p style="margin:12px 0 0">爸爸／媽媽簽名：___________________　日期：____ 年 ____ 月 ____ 日</p>
+    </div>
+  </section>
+
+  <!-- Sheet 2: U1-U2 Visual Addition & Subtraction -->
+  <section class="sheet">
+    <div class="sheet-head">
+      <h1>🧁 第 2 頁：單元 1–2 圖畫加減與一對一比較</h1>
+      <span>1A 單元 1 &amp; 2</span>
+    </div>
+    <div class="work-box">
+      <h3>1. 數一數，填寫加法算式（交換位置試一試）</h3>
+      <p style="font-size:24px;margin:8px 0">🍓 🍓 🍓 🍓 　＋　 🫐 🫐 🫐 🫐 🫐</p>
+      <p style="font-size:17px">4 和 5 是 <span class="blank"></span>　　4 ＋ 5 ＝ <span class="blank"></span>　　交換位置：5 ＋ 4 ＝ <span class="blank"></span></p>
+    </div>
+    <div class="work-box">
+      <h3>2. 圈起要取去的餅乾，完成減法算式</h3>
+      <p style="font-size:26px;margin:8px 0">🍪　🍪　🍪　🍪　🍪　🍪　🍪　🍪　🍪　🍪</p>
+      <p style="font-size:17px">共有 10 塊曲奇，取去 4 塊（用鉛筆圈起 4 塊），還有 <span class="blank"></span> 塊。<span style="white-space:nowrap">算式：10 − <span class="blank"></span> ＝ <span class="blank"></span></span></p>
+    </div>
+    <div class="work-box">
+      <h3>3. 用直尺畫「一對一豎線」連起來，比一比相差多少！</h3>
+      <p style="font-size:24px;letter-spacing:8px;margin:10px 0 22px">🍴 🍴 🍴 🍴 🍴 🍴 🍴 🍴 🍴</p>
+      <p style="font-size:24px;letter-spacing:8px;margin:10px 0">🥄 🥄 🥄 🥄 🥄 🥄</p>
+      <p style="font-size:16px;margin-top:14px">🍴 有 9 件，🥄 有 6 件。🍴 和 🥄 相差 <span class="blank"></span> 件，🥄 比 🍴 少 <span class="blank"></span> 件。</p>
+      <p style="font-size:16px">減法算式：<span class="blank"></span> − <span class="blank"></span> ＝ <span class="blank"></span></p>
+    </div>
+    <div class="work-box">
+      <h3>4. 加和減的好朋友橋</h3>
+      <p style="font-size:17px">已知 6 ＋ 8 ＝ 14，那麼：<span style="white-space:nowrap">14 − 8 ＝ <span class="blank"></span></span>　<span style="white-space:nowrap">14 − 6 ＝ <span class="blank"></span></span>　<span style="white-space:nowrap">5 − 0 ＝ <span class="blank"></span></span></p>
+    </div>
+  </section>
+
+  <!-- Sheet 3: 1-100 Chart & Skip Counting -->
+  <section class="sheet">
+    <div class="sheet-head">
+      <h1>🔢 第 3 頁：「1–100 十行表」與跳數塗色任務</h1>
+      <span>1A 單元 4 &amp; 1B 單元 5</span>
+    </div>
+    <p style="margin:0 0 6px">🎨 <strong>動手任務：</strong>1) 用粉紅色圈出「每 2 個一數」（2, 4, 6... 到 20）；2) 用黃色塗滿「每 5 個一數」；3) 用藍色框出「每 10 個一數」！</p>
+    <table class="hundred-print" id="print-hundred-table"></table>
+    <div class="work-box" style="margin-top:12px">
+      <h3>🧮 小小算柱填填看</h3>
+      <p style="font-size:16px">① 「7」在十位、「4」在個位，這個數是 <span class="blank"></span>，即 <span class="blank"></span> 個 10 和 <span class="blank"></span> 個 1。</p>
+      <p style="font-size:16px">② 寫出 3 個單數：<span class="blank"></span>、<span class="blank"></span>、<span class="blank"></span>（個位數字是 1, 3, 5, 7 或 9）。</p>
+    </div>
+  </section>
+
+  <!-- Sheet 4: DIY Whale Clock -->
+  <section class="sheet">
+    <div class="sheet-head">
+      <h1>🐳 第 4 頁：DIY 紙板小鯨魚時鐘（可剪下做教具）</h1>
+      <span>1B 單元 6 · 時間</span>
+    </div>
+    <p>✂️ 沿虛線剪下大時鐘、短藍「時針」同長紅「分針」，用圖釘或萬字夾穿在中心小黑點，就可以一齊撥時鐘報時！</p>
+    <div style="text-align:center;margin:10px 0">
+      <svg width="420" height="310" viewBox="0 0 420 310">
+        <circle cx="150" cy="155" r="128" fill="#EFF6FF" stroke="#2563EB" stroke-width="4" stroke-dasharray="7 5"/>
+        <circle cx="150" cy="155" r="112" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+        <g id="diy-clock-nums"></g>
+        <circle cx="150" cy="155" r="6" fill="#3D314A"/>
+        <!-- Cutout Hour Hand -->
+        <g transform="translate(310,60)">
+          <rect x="0" y="0" width="90" height="36" rx="18" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5 3"/>
+          <circle cx="18" cy="18" r="4" fill="#1D4ED8"/>
+          <text x="52" y="23" text-anchor="middle" font-size="13" font-weight="bold" fill="#1E3A8A">時針(短)</text>
+        </g>
+        <!-- Cutout Minute Hand -->
+        <g transform="translate(295,135)">
+          <rect x="0" y="0" width="115" height="32" rx="16" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" stroke-dasharray="5 3"/>
+          <circle cx="16" cy="16" r="4" fill="#DC2626"/>
+          <text x="64" y="21" text-anchor="middle" font-size="13" font-weight="bold" fill="#991B1B">分針(長)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="work-box">
+      <h3>⏰ 撥撥時鐘任務（爸爸媽媽讀出時間，甜甜撥出正確位置）</h3>
+      <p style="font-size:16px">① 8 時正（分針指着 12，時針指着 8）　　② 10 時半（分針指着 6，時針指着 10 和 11 中間）</p>
+      <p style="font-size:16px">③ 2 時正開始睇書，過了 3 小時後，結束時間是 <span class="blank"></span> 時正。</p>
+    </div>
+  </section>
+
+  <!-- Sheet 5: Vertical Addition Grid -->
+  <section class="sheet">
+    <div class="sheet-head">
+      <h1>🏰 第 5 頁：直式進位練習紙</h1>
+      <span>1B 單元 7 · 加法</span>
+    </div>
+    <p>📝 記得口訣：<strong>注意對位 → 先加個位（滿 10 進 1 到十位，寫喺十位右下角圓圈內）→ 後加十位！</strong></p>
+    <div class="vgrid-row">
+      <div class="v-card">
+        <strong>① 示範：36 ＋ 17 ＝</strong>
+        <table class="v-table">
+          <tr><th></th><th>十位</th><th>個位</th></tr>
+          <tr><td></td><td>3</td><td>6</td></tr>
+          <tr><td>+</td><td>1<span class="carry-dot" title="進位"></span></td><td>7</td></tr>
+          <tr><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+      <div class="v-card">
+        <strong>② 練習：25 ＋ 18 ＝</strong>
+        <table class="v-table">
+          <tr><th></th><th>十位</th><th>個位</th></tr>
+          <tr><td></td><td>2</td><td>5</td></tr>
+          <tr><td>+</td><td>1<span class="carry-dot"></span></td><td>8</td></tr>
+          <tr><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+      <div class="v-card">
+        <strong>③ 不進位：13 ＋ 6 ＝</strong>
+        <table class="v-table">
+          <tr><th></th><th>十位</th><th>個位</th></tr>
+          <tr><td></td><td>1</td><td>3</td></tr>
+          <tr><td>+</td><td></td><td>6</td></tr>
+          <tr><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="vgrid-row" style="margin-top:16px">
+      <div class="v-card">
+        <strong>④ 進位：47 ＋ 24 ＝</strong>
+        <table class="v-table">
+          <tr><th></th><th>十位</th><th>個位</th></tr>
+          <tr><td></td><td>4</td><td>7</td></tr>
+          <tr><td>+</td><td>2<span class="carry-dot"></span></td><td>4</td></tr>
+          <tr><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+      <div class="v-card">
+        <strong>⑤ 三個數：28＋16＋19</strong>
+        <table class="v-table">
+          <tr><th></th><th>十位</th><th>個位</th></tr>
+          <tr><td></td><td>2</td><td>8</td></tr>
+          <tr><td></td><td>1</td><td>6</td></tr>
+          <tr><td>+</td><td>1<span class="carry-dot"></span></td><td>9</td></tr>
+          <tr><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+      <div class="v-card">
+        <strong>⑥ 自創題：___ ＋ ___</strong>
+        <table class="v-table">
+          <tr><th></th><th>十位</th><th>個位</th></tr>
+          <tr><td></td><td></td><td></td></tr>
+          <tr><td>+</td><td><span class="carry-dot"></span></td><td></td></tr>
+          <tr><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="work-box" style="margin-top:16px">
+      <h3>🔬 湊 10 好朋友連連看（4 + 3 + 7 = ？）</h3>
+      <p style="font-size:17px">先加可以湊成 10 的兩個數：3 ＋ 7 ＝ <span class="blank"></span>，再加上 4 ＝ <span class="blank"></span>！</p>
+    </div>
+  </section>
+
+  <!-- Sheet 6: DIY Tangram & 5x5 Geoboard -->
+  <section class="sheet">
+    <div class="sheet-head">
+      <h1>🧩 第 6 頁：DIY 七巧板剪紙模板 ＋ 5×5 釘點紙</h1>
+      <span>1B 單元 9 · 平面圖形</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+      <div class="work-box" style="text-align:center">
+        <h3>✂️ 彩色七巧板（共有 7 塊）</h3>
+        <p style="font-size:13px">塗色或沿黑線剪出，試用 4, 5, 6 號拼成三角形和四邊形！</p>
+        <svg width="240" height="240" viewBox="0 0 104 104" style="margin-top:6px">
+          <g transform="translate(2,2)">
+            <polygon points="0,0 100,0 50,50" fill="#BBF7D0" stroke="#1E293B" stroke-width="1.4"/>
+            <text x="50" y="22" text-anchor="middle" font-size="8" font-weight="bold">1</text>
+            <polygon points="0,0 50,50 0,100" fill="#86EFAC" stroke="#1E293B" stroke-width="1.4"/>
+            <text x="18" y="53" text-anchor="middle" font-size="8" font-weight="bold">2</text>
+            <polygon points="50,100 100,50 100,100" fill="#BAE6FD" stroke="#1E293B" stroke-width="1.4"/>
+            <text x="84" y="88" text-anchor="middle" font-size="8" font-weight="bold">3</text>
+            <polygon points="100,0 100,50 75,25" fill="#FDE68A" stroke="#1E293B" stroke-width="1.4"/>
+            <text x="90" y="28" text-anchor="middle" font-size="8" font-weight="bold">4</text>
+            <polygon points="50,50 75,25 100,50 75,75" fill="#FBCFE8" stroke="#1E293B" stroke-width="1.4"/>
+            <text x="75" y="53" text-anchor="middle" font-size="8" font-weight="bold">5</text>
+            <polygon points="50,50 75,75 25,75" fill="#DDD6FE" stroke="#1E293B" stroke-width="1.4"/>
+            <text x="50" y="68" text-anchor="middle" font-size="8" font-weight="bold">6</text>
+            <polygon points="0,100 25,75 75,75 50,100" fill="#FED7AA" stroke="#1E293B" stroke-width="1.4"/>
+            <text x="38" y="90" text-anchor="middle" font-size="8" font-weight="bold">7</text>
+          </g>
+        </svg>
+      </div>
+      <div class="work-box" style="text-align:center">
+        <h3>📐 5×5 釘點紙畫圖區</h3>
+        <p style="font-size:13px">用間尺連線畫出：1) 三角形　2) 四邊形　3) 六邊形</p>
+        <svg width="240" height="240" viewBox="0 0 220 220" id="print-geoboard" style="border:1.5px solid #CBD5E1;border-radius:12px;margin-top:6px"></svg>
+      </div>
+    </div>
+    <div class="work-box">
+      <h3>〰️ 經過兩點的線探索</h3>
+      <p style="font-size:15px">用不同顏色筆，在下面 A 點和 B 點之間畫出 <strong>1 條直線</strong> 和 <strong>3 條曲線</strong>：</p>
+      <div style="height:75px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-weight:900;font-size:18px">
+        <span>● A</span><span>● B</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      // Fill 1-100 table
+      var tbl = document.getElementById('print-hundred-table');
+      if (tbl) {
+        for (var r = 0; r < 10; r++) {
+          var tr = document.createElement('tr');
+          for (var c = 1; c <= 10; c++) {
+            var td = document.createElement('td');
+            td.textContent = String(r * 10 + c);
+            tr.appendChild(td);
+          }
+          tbl.appendChild(tr);
+        }
+      }
+      // Fill DIY clock numbers
+      var clk = document.getElementById('diy-clock-nums');
+      if (clk) {
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var x = 150 + 90 * Math.cos(ang);
+          var y = 155 + 90 * Math.sin(ang) + 6;
+          var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', x.toFixed(1));
+          txt.setAttribute('y', y.toFixed(1));
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '18');
+          txt.setAttribute('font-weight', '800');
+          txt.textContent = String(n);
+          clk.appendChild(txt);
+        }
+      }
+      // Fill 5x5 printable geoboard dots
+      var geo = document.getElementById('print-geoboard');
+      if (geo) {
+        for (var gr = 0; gr < 5; gr++) {
+          for (var gc = 0; gc < 5; gc++) {
+            var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            dot.setAttribute('cx', 30 + gc * 40);
+            dot.setAttribute('cy', 30 + gr * 40);
+            dot.setAttribute('r', '4.5');
+            dot.setAttribute('fill', '#3D314A');
+            geo.appendChild(dot);
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
