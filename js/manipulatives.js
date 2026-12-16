@@ -463,6 +463,12 @@
           type: 'button',
           text: '🚂 2. 數數積木火車 (1A p.47)',
           onclick: function () { state.mode = 'train'; helpers.playSound('tap'); render(); }
+        }),
+        el('a', {
+          className: 'submode-btn',
+          href: 'shapes-3d.html',
+          text: '🧊 3. 3D 滑鼠旋轉觀察室 (p.42 A–N) ↗',
+          style: 'display:inline-flex;align-items:center;text-decoration:none;background:#E6F4FC;border-color:#93C5FD;color:#1E40AF;'
         })
       ]);
       container.appendChild(tabs);

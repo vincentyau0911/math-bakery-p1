@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>立體圖形 3D 互動觀察室｜香港小一數學（課本 p.42 圖形 A–N）</title>
+  <meta name="description" content="用滑鼠拖曳從不同方向旋轉觀察香港小一數學課本第42頁全套 14 個立體圖形（A–N）：角柱、角錐、圓柱、圓錐與球，支援透視、底面標示、並排對比及分類挑戰。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-cream: #FFF9F2;
+      --card-white: #FFFFFF;
+      --ink-plum: #3D314A;
+      --ink-muted: #6E5F7B;
+      --pink: #FF7A90;
+      --pink-soft: #FFE8EC;
+      --mint: #38BFA7;
+      --mint-soft: #E3F8F4;
+      --gold: #FFB703;
+      --gold-soft: #FFF4D2;
+      --purple: #8B7CF6;
+      --purple-soft: #EFEAFF;
+      --blue: #4EA8DE;
+      --blue-soft: #E6F4FC;
+      --border-soft: #EFE2D5;
+      --shadow-soft: 0 10px 26px rgba(61, 49, 74, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-cream);
+      color: var(--ink-plum);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 249, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--card-white);
+      border: 2px solid var(--border-soft);
+      color: var(--ink-plum);
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      transform: translateY(-1px);
+      border-color: var(--pink);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--ink-plum);
+      line-height: 1.25;
+    }
+
+    .title-block p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--card-white);
+      border: 2px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .lang-opt {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-opt.active {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    /* Mode Tabs */
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      min-height: 44px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border-soft);
+      background: var(--card-white);
+      color: var(--ink-plum);
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mode-tab:hover {
+      transform: translateY(-1px);
+      border-color: var(--blue);
+    }
+
+    .mode-tab.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(78, 168, 222, 0.32);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Card Surface */
+    .card {
+      background: var(--card-white);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 16px;
+    }
+
+    /* Shape Picker Strip (A-N) */
+    .picker-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .picker-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink-plum);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .picker-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .shape-strip {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(66px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    @media (max-width: 1080px) {
+      .shape-strip {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shape-strip {
+        grid-template-columns: repeat(7, minmax(46px, 1fr));
+        gap: 6px;
+      }
+    }
+
+    .shape-thumb-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px 5px;
+      border-radius: 14px;
+      border: 2px solid var(--border-soft);
+      background: #FFFBF7;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .shape-thumb-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+    }
+
+    .shape-thumb-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      box-shadow: 0 4px 12px rgba(78, 168, 222, 0.25);
+    }
+
+    .thumb-letter {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-plum);
+      line-height: 1;
+    }
+
+    .shape-thumb-btn.active .thumb-letter {
+      color: #1D4ED8;
+    }
+
+    .thumb-img {
+      width: 52px;
+      height: 52px;
+      display: block;
+      object-fit: contain;
+    }
+
+    @media (max-width: 560px) {
+      .thumb-img {
+        width: 38px;
+        height: 38px;
+      }
+    }
+
+    /* Explore Layout */
+    .explore-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .explore-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 3D Stage */
+    .stage-card {
+      padding: 14px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 370px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #FFF7ED 72%, #FDEEE0 100%);
+      border: 2px solid #F3E4D5;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrap {
+        height: 330px;
+      }
+    }
+
+    .canvas-3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      outline: none;
+    }
+
+    .canvas-3d:active {
+      cursor: grabbing;
+    }
+
+    .stage-badge-tl {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .letter-pill {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-plum);
+      box-shadow: 0 3px 10px rgba(61, 49, 74, 0.08);
+    }
+
+    .drag-hint {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(61, 49, 74, 0.82);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .drag-hint.hidden {
+      opacity: 0;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-plum);
+      font-size: 16px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(61, 49, 74, 0.08);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .sphere-note {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 244, 210, 0.96);
+      border: 2px solid #F59E0B;
+      color: #78350F;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .sphere-note.visible {
+      display: block;
+    }
+
+    /* Toolbar below canvas */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .toolbar-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .tool-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: #FFFBF7;
+      color: var(--ink-plum);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .tool-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--blue);
+    }
+
+    .tool-btn.active {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: #fff;
+    }
+
+    .tool-btn.active-gold {
+      background: var(--gold-soft);
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    .tool-btn.active-purple {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    /* Info Panel */
+    .info-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--border-soft);
+    }
+
+    .info-letter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .big-letter {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--blue-soft);
+      border: 2px solid #93C5FD;
+      color: #1E40AF;
+      font-size: 22px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink-plum);
+      line-height: 1.25;
+    }
+
+    .info-pose {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .cat-prism { background: #DBEAFE; color: #1E40AF; border: 2px solid #93C5FD; }
+    .cat-pyramid { background: #D1FAE5; color: #065F46; border: 2px solid #6EE7B7; }
+    .cat-cylinder { background: #FFEDD5; color: #9A3412; border: 2px solid #FDBA74; }
+    .cat-cone { background: #DCFCE7; color: #166534; border: 2px solid #86EFAC; }
+    .cat-sphere { background: #FEF3C7; color: #92400E; border: 2px solid #FCD34D; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      min-height: 40px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-soft);
+      background: #FFFBF7;
+      color: var(--ink-plum);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pill.pink {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: #fff;
+    }
+
+    .btn-pill.mint {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      color: #0F766E;
+    }
+
+    .traits-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .trait-box {
+      background: #FFFBF7;
+      border: 2px solid var(--border-soft);
+      border-radius: 15px;
+      padding: 10px 13px;
+    }
+
+    .trait-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .trait-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-plum);
+    }
+
+    .tip-banner {
+      background: var(--gold-soft);
+      border: 2px solid #FCD34D;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #78350F;
+    }
+
+    .quiz-hidden-box {
+      background: var(--purple-soft);
+      border: 2px dashed var(--purple);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .quiz-hidden-box p {
+      margin: 0 0 10px;
+      font-weight: 800;
+      color: #4C1D95;
+      font-size: 15px;
+    }
+
+    .guess-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .guess-feedback {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      min-height: 22px;
+    }
+
+    /* Compare Tab */
+    .compare-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shape-select {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: #FFFBF7;
+      color: var(--ink-plum);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .compare-canvas-wrap {
+      height: 320px;
+    }
+
+    @media (max-width: 640px) {
+      .compare-canvas-wrap {
+        height: 260px;
+      }
+    }
+
+    .compare-summary {
+      margin-top: 16px;
+      background: #FFFBF7;
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .compare-summary h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .compare-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .compare-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sort Challenge Tab */
+    .sort-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .sort-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sort-preview-wrap {
+      height: 250px;
+    }
+
+    .sort-tray {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sort-item-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 4px 6px;
+      border-radius: 14px;
+      border: 2px solid var(--border-soft);
+      background: #FFFBF7;
+      font-weight: 900;
+      font-size: 13px;
+      color: var(--ink-plum);
+    }
+
+    .sort-item-btn.selected {
+      background: var(--gold-soft);
+      border-color: #F59E0B;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .sort-bins {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .sort-bins {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sort-bins {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sort-bin {
+      min-height: 150px;
+      padding: 10px;
+      border-radius: 18px;
+      border: 2px dashed #CBD5E1;
+      background: #FFFDFB;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .sort-bin:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      background: #F8FAFC;
+    }
+
+    .bin-header {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .bin-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .bin-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .bin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid var(--border-soft);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .bin-chip img {
+      width: 22px;
+      height: 22px;
+    }
+
+    .sort-msg {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: var(--blue-soft);
+      border: 2px solid #BAE6FD;
+      color: #0C4A6E;
+    }
+
+    .sort-msg.success {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      color: #065F46;
+    }
+
+    .sort-msg.gentle {
+      background: var(--gold-soft);
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .answer-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .answer-table th, .answer-table td {
+      border: 2px solid var(--border-soft);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .answer-table th {
+      background: #FFF4E6;
+      font-weight: 900;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="index.html" class="back-link">← 返回甜品屋主頁</a>
+        <div class="title-block">
+          <h1>🧊 立體圖形 3D 互動觀察室</h1>
+          <p>小一數學上學期 · 重點 2《立體圖形的分類》(p.42 圖形 A–N)</p>
+        </div>
+      </div>
+      <div class="top-controls">
+        <div class="lang-switch" role="group" aria-label="語音語言切換">
+          <button type="button" class="lang-opt active" data-lang="zh-HK">廣東話</button>
+          <button type="button" class="lang-opt" data-lang="zh-CN">普通話</button>
+        </div>
+        <button type="button" class="btn-pill" id="btn-sound">🔔 音效：開</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="mode-tabs" aria-label="觀察室模式切換">
+      <button type="button" class="mode-tab active" data-tab="explore">🔭 3D 自由觀察</button>
+      <button type="button" class="mode-tab" data-tab="compare">⚖️ 並排對比</button>
+      <button type="button" class="mode-tab" data-tab="sort">📦 課本 p.42 分類挑戰</button>
+    </nav>
+
+    <!-- TAB 1: 3D EXPLORE -->
+    <section id="tab-explore" class="tab-panel active">
+      <div class="card">
+        <div class="picker-header">
+          <div class="picker-title">📖 課本第 42 頁全部 14 個立體圖形（點按圖形即可 3D 旋轉）</div>
+          <div class="picker-sub">小提示：拖曳畫布任意轉動 · 雙擊重設課本角度</div>
+        </div>
+        <div id="shape-strip" class="shape-strip" role="listbox" aria-label="選擇立體圖形 A 至 N"></div>
+      </div>
+
+      <div class="explore-grid">
+        <div class="card stage-card">
+          <div class="canvas-wrap">
+            <canvas id="canvas-main" class="canvas-3d" tabindex="0" aria-label="3D 立體圖形旋轉畫布，可使用滑鼠拖曳或方向鍵旋轉"></canvas>
+            <div class="stage-badge-tl">
+              <span class="letter-pill" id="main-stage-pill">圖形 C</span>
+            </div>
+            <div class="drag-hint" id="main-drag-hint">🖱️ 按住滑鼠拖曳，從任何方向旋轉觀察 · 滾輪縮放</div>
+            <div class="zoom-controls">
+              <button type="button" class="icon-btn" id="btn-zoom-in" title="放大" aria-label="放大">＋</button>
+              <button type="button" class="icon-btn" id="btn-zoom-out" title="縮小" aria-label="縮小">－</button>
+            </div>
+            <div class="sphere-note" id="sphere-base-note">⚽「球」成個面都係曲面，沒有平平的底面喔！</div>
+          </div>
+
+          <div class="toolbar-row">
+            <span class="toolbar-label">快速角度：</span>
+            <button type="button" class="tool-btn" data-preset="textbook">📖 課本角度</button>
+            <button type="button" class="tool-btn" data-preset="upright">⬆️ 企正睇</button>
+            <button type="button" class="tool-btn" data-preset="bottom">👇 睇底面</button>
+            <button type="button" class="tool-btn" data-preset="top">👆 睇頂部</button>
+            <button type="button" class="tool-btn" data-preset="side">👀 側面睇</button>
+          </div>
+
+          <div class="toolbar-row">
+            <span class="toolbar-label">觀察工具：</span>
+            <button type="button" class="tool-btn" id="btn-xray">🔍 透視模式</button>
+            <button type="button" class="tool-btn" id="btn-base">✨ 標示底面</button>
+            <button type="button" class="tool-btn" id="btn-labels">📍 特徵標註</button>
+            <button type="button" class="tool-btn" id="btn-spin">🔄 自動旋轉</button>
+          </div>
+        </div>
+
+        <aside class="card info-card">
+          <div class="info-head">
+            <div class="info-letter-row">
+              <span class="big-letter" id="info-letter">C</span>
+              <div>
+                <h2 class="info-name" id="info-name">五角錐</h2>
+                <div class="info-pose" id="info-pose">課本擺放：倒立擺放</div>
+              </div>
+            </div>
+            <span class="cat-badge cat-pyramid" id="info-cat-badge">角錐</span>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-pill pink" id="btn-speak">🔊 朗讀圖形特徵</button>
+            <button type="button" class="btn-pill mint" id="btn-quiz-toggle">🙈 考考小朋友（先轉後估）</button>
+          </div>
+
+          <div id="quiz-hidden-area" class="quiz-hidden-box" style="display:none;">
+            <p>轉轉左邊個 3D 圖形，睇清楚佢有冇尖頂同底面係點樣，再估下佢屬於邊一類？</p>
+            <div class="guess-row" id="guess-buttons"></div>
+            <div class="guess-feedback" id="guess-feedback"></div>
+          </div>
+
+          <div id="info-details">
+            <div class="traits-grid">
+              <div class="trait-box">
+                <div class="trait-label">🔺 有冇尖頂？</div>
+                <div class="trait-val" id="trait-apex">有一個尖尖的頂</div>
+              </div>
+              <div class="trait-box">
+                <div class="trait-label">📐 底面係咩形狀？</div>
+                <div class="trait-val" id="trait-base">1 個五邊形平面底面</div>
+              </div>
+              <div class="trait-box">
+                <div class="trait-label">🛞 推一下會點？</div>
+                <div class="trait-val" id="trait-roll">側面係平面三角形，唔會滾動</div>
+              </div>
+            </div>
+            <div class="tip-banner" id="info-tip" style="margin-top:12px;"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPARE -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="card">
+        <div class="compare-top">
+          <div class="preset-chips">
+            <span class="toolbar-label" style="align-self:center;">課本熱門對比：</span>
+            <button type="button" class="tool-btn" data-pair="C,F">C (五角錐) vs F (倒立圓錐)</button>
+            <button type="button" class="tool-btn" data-pair="J,N">J (斜放圓柱) vs N (直立圓柱)</button>
+            <button type="button" class="tool-btn" data-pair="D,F">D (直立圓錐) vs F (倒立圓錐)</button>
+            <button type="button" class="tool-btn" data-pair="G,L">G (三角柱) vs L (三角錐)</button>
+          </div>
+          <div class="toolbar-row" style="margin-top:0;">
+            <button type="button" class="tool-btn active" id="btn-sync-rot">🔗 同步旋轉</button>
+            <button type="button" class="tool-btn" id="btn-cmp-upright">⬆️ 一齊企正睇</button>
+            <button type="button" class="tool-btn" id="btn-cmp-xray">🔍 透視</button>
+            <button type="button" class="tool-btn" id="btn-cmp-base">✨ 標示底面</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div>
+            <div class="compare-head">
+              <select id="select-left" class="shape-select" aria-label="選擇左邊對比圖形"></select>
+              <span class="cat-badge" id="badge-left"></span>
+            </div>
+            <div class="canvas-wrap compare-canvas-wrap">
+              <canvas id="canvas-left" class="canvas-3d" tabindex="0" aria-label="左邊 3D 對比圖形"></canvas>
+            </div>
+          </div>
+          <div>
+            <div class="compare-head">
+              <select id="select-right" class="shape-select" aria-label="選擇右邊對比圖形"></select>
+              <span class="cat-badge" id="badge-right"></span>
+            </div>
+            <div class="canvas-wrap compare-canvas-wrap">
+              <canvas id="canvas-right" class="canvas-3d" tabindex="0" aria-label="右邊 3D 對比圖形"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-summary" id="compare-summary"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SORTING CHALLENGE -->
+    <section id="tab-sort" class="tab-panel">
+      <div class="card">
+        <div class="picker-header">
+          <div>
+            <div class="picker-title">📦 課本 p.42 問題：「把下面的立體圖形分類，說一說你會分成多少類？每類有哪些立體圖形？」</div>
+            <div class="picker-sub">先揀選待分類的圖形，可以在左邊用滑鼠轉轉佢睇清楚，再點按下方正確的魔法分類箱！</div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn-pill" id="btn-sort-reset">🔄 重新挑戰</button>
+            <button type="button" class="btn-pill mint" id="btn-sort-answers">📋 查看完整分類答案</button>
+          </div>
+        </div>
+
+        <div class="sort-msg" id="sort-msg">先點選一個立體圖形，用滑鼠轉一轉睇清楚佢嘅底面同尖頂，再放入對應分類箱！</div>
+
+        <div class="sort-layout">
+          <div>
+            <div class="canvas-wrap sort-preview-wrap">
+              <canvas id="canvas-sort" class="canvas-3d" tabindex="0" aria-label="待分類立體圖形 3D 預覽"></canvas>
+              <div class="stage-badge-tl">
+                <span class="letter-pill" id="sort-preview-pill">圖形 A</span>
+              </div>
+              <div class="drag-hint" style="font-size:11px;">🖱️ 拖曳轉一轉睇清楚</div>
+            </div>
+            <div class="toolbar-row" style="justify-content:center;">
+              <button type="button" class="tool-btn" id="btn-sort-upright">⬆️ 企正睇</button>
+              <button type="button" class="tool-btn" id="btn-sort-xray">🔍 透視</button>
+              <button type="button" class="tool-btn" id="btn-sort-base">✨ 標示底面</button>
+            </div>
+          </div>
+
+          <div>
+            <div id="sort-tray" class="sort-tray"></div>
+            <div id="sort-bins" class="sort-bins"></div>
+            <div id="sort-answer-panel" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">🧁 甜甜嘅數學魔法甜品屋 · 依《現代小學數學》小一上學期 1A p.42 製作</p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- Audio & Speech ---------------- */
+      var soundEnabled = true;
+      var voiceLang = 'zh-HK';
+      var audioCtx = null;
+
+      function playTone(kind) {
+        if (!soundEnabled) return;
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime;
+          var freqs = kind === 'success' ? [523.25, 659.25, 783.99]
+                    : kind === 'gentle'  ? [349.23, 329.63]
+                    : kind === 'pop'     ? [587.33]
+                    : [440];
+          freqs.forEach(function (f, idx) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = kind === 'gentle' ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.24);
+          });
+        } catch (e) {}
+      }
+
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(text);
+          utter.lang = voiceLang;
+          utter.rate = 0.94;
+          var voices = window.speechSynthesis.getVoices() || [];
+          var match = voices.find(function (v) {
+            return v.lang && v.lang.toLowerCase().indexOf(voiceLang.toLowerCase()) === 0;
+          });
+          if (match) utter.voice = match;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      /* ---------------- Quaternion & Vector Math ---------------- */
+      function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function vCross(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ];
+      }
+      function vNorm(v) {
+        var l = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / l, v[1] / l, v[2] / l];
+      }
+
+      function qFromAxisAngle(ax, ay, az, rad) {
+        var half = rad * 0.5;
+        var s = Math.sin(half);
+        var l = Math.hypot(ax, ay, az) || 1;
+        return [Math.cos(half), (ax / l) * s, (ay / l) * s, (az / l) * s];
+      }
+      function qRotX(deg) { return qFromAxisAngle(1, 0, 0, deg * Math.PI / 180); }
+      function qRotY(deg) { return qFromAxisAngle(0, 1, 0, deg * Math.PI / 180); }
+      function qRotZ(deg) { return qFromAxisAngle(0, 0, 1, deg * Math.PI / 180); }
+
+      function qMul(a, b) {
+        return [
+          a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+          a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+          a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+          a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]
+        ];
+      }
+
+      function qNorm(q) {
+        var l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+        return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+      }
+
+      function qSlerp(a, b, t) {
+        var dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+        var bb = dot < 0 ? [-b[0], -b[1], -b[2], -b[3]] : b.slice();
+        dot = Math.abs(dot);
+        if (dot > 0.9995) {
+          return qNorm([
+            a[0] + t * (bb[0] - a[0]),
+            a[1] + t * (bb[1] - a[1]),
+            a[2] + t * (bb[2] - a[2]),
+            a[3] + t * (bb[3] - a[3])
+          ]);
+        }
+        var theta0 = Math.acos(Math.min(1, Math.max(-1, dot)));
+        var theta = theta0 * t;
+        var sinTheta = Math.sin(theta);
+        var sinTheta0 = Math.sin(theta0);
+        var s0 = Math.cos(theta) - dot * sinTheta / sinTheta0;
+        var s1 = sinTheta / sinTheta0;
+        return [
+          s0 * a[0] + s1 * bb[0],
+          s0 * a[1] + s1 * bb[1],
+          s0 * a[2] + s1 * bb[2],
+          s0 * a[3] + s1 * bb[3]
+        ];
+      }
+
+      function qRotateVec(q, v) {
+        var qx = q[1], qy = q[2], qz = q[3], qw = q[0];
+        var tx = 2 * (qy * v[2] - qz * v[1]);
+        var ty = 2 * (qz * v[0] - qx * v[2]);
+        var tz = 2 * (qx * v[1] - qy * v[0]);
+        return [
+          v[0] + qw * tx + (qy * tz - qz * ty),
+          v[1] + qw * ty + (qz * tx - qx * tz),
+          v[2] + qw * tz + (qx * ty - qy * tx)
+        ];
+      }
+
+      /* ---------------- Color Utilities ---------------- */
+      function hexToRgb(hex) {
+        var h = hex.replace('#', '');
+        return [
+          parseInt(h.slice(0, 2), 16),
+          parseInt(h.slice(2, 4), 16),
+          parseInt(h.slice(4, 6), 16)
+        ];
+      }
+
+      function mixRgb(c1, c2, t) {
+        var f = Math.max(0, Math.min(1, t));
+        return [
+          Math.round(c1[0] + (c2[0] - c1[0]) * f),
+          Math.round(c1[1] + (c2[1] - c1[1]) * f),
+          Math.round(c1[2] + (c2[2] - c1[2]) * f)
+        ];
+      }
+
+      function rgbStr(c, alpha) {
+        if (alpha !== undefined && alpha < 1) {
+          return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha.toFixed(3) + ')';
+        }
+        return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+      }
+
+      /* ---------------- Geometry Builders ---------------- */
+      function finalizeFace(verts, indices, isBase) {
+        var pts = indices.map(function (i) { return verts[i]; });
+        var cx = 0, cy = 0, cz = 0;
+        for (var i = 0; i < pts.length; i++) {
+          cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2];
+        }
+        var centroid = [cx / pts.length, cy / pts.length, cz / pts.length];
+        var n = vNorm(vCross(vSub(pts[1], pts[0]), vSub(pts[2], pts[0])));
+        var ordered = indices.slice();
+        if (vDot(n, centroid) < 0) {
+          ordered.reverse();
+          n = [-n[0], -n[1], -n[2]];
+        }
+        return { indices: ordered, normal: n, centroid: centroid, isBase: !!isBase };
+      }
+
+      function buildCuboid(w, h, d) {
+        var x = w / 2, y = h / 2, z = d / 2;
+        var verts = [
+          [-x, -y,  z], [ x, -y,  z], [ x,  y,  z], [-x,  y,  z],
+          [-x, -y, -z], [ x, -y, -z], [ x,  y, -z], [-x,  y, -z]
+        ];
+        var rawFaces = [
+          { idx: [0, 1, 2, 3], base: false },
+          { idx: [5, 4, 7, 6], base: false },
+          { idx: [1, 5, 6, 2], base: false },
+          { idx: [4, 0, 3, 7], base: false },
+          { idx: [3, 2, 6, 7], base: true },
+          { idx: [4, 5, 1, 0], base: true }
+        ];
+        var faces = rawFaces.map(function (rf) { return finalizeFace(verts, rf.idx, rf.base); });
+        return {
+          kind: 'poly',
+          verts: verts,
+          faces: faces,
+          edges: extractUniqueEdges(faces),
+          apex: null,
+          baseCenter: [0, -y, 0],
+          topCenter: [0, y, 0],
+          sideCenter: [0, 0, z],
+          boundRadius: Math.hypot(x, y, z)
+        };
+      }
+
+      function buildPrism(sides, radius, height, angleOffset) {
+        var verts = [];
+        var hy = height / 2;
+        var topIdx = [];
+        var botIdx = [];
+        for (var i = 0; i < sides; i++) {
+          var a = angleOffset + (i * 2 * Math.PI) / sides;
+          var vx = radius * Math.cos(a);
+          var vz = radius * Math.sin(a);
+          verts.push([vx, hy, vz]);
+          verts.push([vx, -hy, vz]);
+          topIdx.push(i * 2);
+          botIdx.push(i * 2 + 1);
+        }
+        var faces = [];
+        faces.push(finalizeFace(verts, topIdx, true));
+        faces.push(finalizeFace(verts, botIdx.slice().reverse(), true));
+        for (var j = 0; j < sides; j++) {
+          var next = (j + 1) % sides;
+          faces.push(finalizeFace(verts, [j * 2 + 1, next * 2 + 1, next * 2, j * 2], false));
+        }
+        return {
+          kind: 'poly',
+          verts: verts,
+          faces: faces,
+          edges: extractUniqueEdges(faces),
+          apex: null,
+          baseCenter: [0, -hy, 0],
+          topCenter: [0, hy, 0],
+          sideCenter: [radius * Math.cos(angleOffset), 0, radius * Math.sin(angleOffset)],
+          boundRadius: Math.hypot(radius, hy)
+        };
+      }
+
+      function buildPyramid(sides, radius, height, angleOffset) {
+        var verts = [];
+        var hy = height / 2;
+        var baseY = -hy;
+        var apexY = hy;
+        var baseIdx = [];
+        for (var i = 0; i < sides; i++) {
+          var a = angleOffset + (i * 2 * Math.PI) / sides;
+          verts.push([radius * Math.cos(a), baseY, radius * Math.sin(a)]);
+          baseIdx.push(i);
+        }
+        var apexIdx = verts.length;
+        verts.push([0, apexY, 0]);
+
+        var faces = [];
+        faces.push(finalizeFace(verts, baseIdx, true));
+        for (var j = 0; j < sides; j++) {
+          var next = (j + 1) % sides;
+          faces.push(finalizeFace(verts, [j, next, apexIdx], false));
+        }
+        return {
+          kind: 'poly',
+          verts: verts,
+          faces: faces,
+          edges: extractUniqueEdges(faces),
+          apex: [0, apexY, 0],
+          baseCenter: [0, baseY, 0],
+          topCenter: [0, apexY, 0],
+          sideCenter: [0, 0, radius * 0.55],
+          boundRadius: Math.max(Math.hypot(radius, hy), hy)
+        };
+      }
+
+      function buildCylinder(radius, height, segs) {
+        var hy = height / 2;
+        var topRing = [];
+        var botRing = [];
+        for (var i = 0; i < segs; i++) {
+          var a = (i * 2 * Math.PI) / segs;
+          var vx = radius * Math.cos(a);
+          var vz = radius * Math.sin(a);
+          topRing.push([vx, hy, vz]);
+          botRing.push([vx, -hy, vz]);
+        }
+        return {
+          kind: 'cylinder',
+          radius: radius,
+          height: height,
+          segs: segs,
+          topRing: topRing,
+          botRing: botRing,
+          apex: null,
+          baseCenter: [0, -hy, 0],
+          topCenter: [0, hy, 0],
+          sideCenter: [0, 0, radius],
+          boundRadius: Math.hypot(radius, hy)
+        };
+      }
+
+      function buildCone(radius, height, segs) {
+        var hy = height / 2;
+        var baseRing = [];
+        for (var i = 0; i < segs; i++) {
+          var a = (i * 2 * Math.PI) / segs;
+          baseRing.push([radius * Math.cos(a), -hy, radius * Math.sin(a)]);
+        }
+        return {
+          kind: 'cone',
+          radius: radius,
+          height: height,
+          segs: segs,
+          baseRing: baseRing,
+          apex: [0, hy, 0],
+          baseCenter: [0, -hy, 0],
+          topCenter: [0, hy, 0],
+          sideCenter: [0, 0, radius * 0.55],
+          boundRadius: Math.hypot(radius, hy)
+        };
+      }
+
+      function buildSphere(radius) {
+        return {
+          kind: 'sphere',
+          radius: radius,
+          apex: null,
+          baseCenter: null,
+          topCenter: [0, radius, 0],
+          sideCenter: [0, 0, radius],
+          boundRadius: radius
+        };
+      }
+
+      function extractUniqueEdges(faces) {
+        var map = {};
+        var edges = [];
+        faces.forEach(function (f, fi) {
+          var idx = f.indices;
+          for (var i = 0; i < idx.length; i++) {
+            var a = idx[i];
+            var b = idx[(i + 1) % idx.length];
+            var key = a < b ? a + '_' + b : b + '_' + a;
+            if (!map[key]) {
+              map[key] = { a: a, b: b, faces: [fi] };
+              edges.push(map[key]);
+            } else {
+              map[key].faces.push(fi);
+            }
+          }
+        });
+        return edges;
+      }
+
+      /* ---------------- Shape Palette & Dataset (IMG_7282.jpeg A-N) ---------------- */
+      var PALETTES = {
+        orangeBall: { base: '#F39C3D', light: '#FFDE9E', dark: '#C76B14', stroke: '#8A450A' },
+        greenBall:  { base: '#78B973', light: '#C6EBBF', dark: '#478443', stroke: '#245222' },
+        blue:       { base: '#64B5F6', light: '#B3DEFF', dark: '#3585D4', stroke: '#1B4978' },
+        skyCylinder:{ base: '#53A8F5', light: '#A8D8FF', dark: '#2A7BD4', stroke: '#184A85' },
+        jade:       { base: '#57B691', light: '#9CE0C4', dark: '#368769', stroke: '#1B523E' },
+        leafCone:   { base: '#78B973', light: '#B4E1AD', dark: '#4A8A46', stroke: '#275725' },
+        peach:      { base: '#EE9F5B', light: '#FBD4AA', dark: '#C67430', stroke: '#7A4315' }
+      };
+
+      var CAT_META = {
+        '角柱': { cls: 'cat-prism', desc: '上下底面多邊形且一樣大 · 側面平平的', color: '#1E40AF' },
+        '角錐': { cls: 'cat-pyramid', desc: '底面係多邊形 · 上方有個尖尖的頂', color: '#065F46' },
+        '圓柱': { cls: 'cat-cylinder', desc: '兩個一樣大的圓形平面 · 打橫會滾動', color: '#9A3412' },
+        '圓錐': { cls: 'cat-cone', desc: '1 個圓形底面 · 上方有個尖尖的頂', color: '#166534' },
+        '球':   { cls: 'cat-sphere', desc: '完全圓滾滾 · 向任何方向都可滾動', color: '#92400E' }
+      };
+
+      var SHAPES = [
+        {
+          id: 'A',
+          cat: '球',
+          name: '大球',
+          poseText: '圓滾滾的球體',
+          palette: PALETTES.orangeBall,
+          geom: buildSphere(1.04),
+          textbookQuat: qMul(qRotX(18), qRotY(-22)),
+          uprightQuat: qMul(qRotX(18), qRotY(-22)),
+          apexText: '沒有尖頂，整個表面都是光滑曲面',
+          baseText: '沒有平面底面',
+          rollText: '向任何方向輕輕一推都會滾動！',
+          tip: '球是唯一「完全沒有平面、也沒有尖頂」的立體圖形，像籃球或橙子。'
+        },
+        {
+          id: 'B',
+          cat: '角錐',
+          name: '四角錐',
+          poseText: '直立擺放（尖頂向上）',
+          palette: PALETTES.blue,
+          geom: buildPyramid(4, 1.06, 1.56, Math.PI / 4),
+          textbookQuat: qMul(qRotX(16), qRotY(-18)),
+          uprightQuat: qMul(qRotX(18), qRotY(-20)),
+          apexText: '有一個尖尖的頂（在上方）',
+          baseText: '1 個四邊形（正方形）平面底面',
+          rollText: '全是平平的面和直直的邊，不會滾動',
+          tip: '就像埃及金字塔！下面有 4 隻角，上面聚合成一個尖頂。'
+        },
+        {
+          id: 'C',
+          cat: '角錐',
+          name: '五角錐',
+          poseText: '倒立擺放（尖頂向下，五邊形底朝上）',
+          palette: PALETTES.jade,
+          geom: buildPyramid(5, 1.0, 1.72, Math.PI / 2),
+          textbookQuat: qMul(qRotX(26), qRotZ(180)),
+          uprightQuat: qMul(qRotX(20), qRotY(-12)),
+          apexText: '有一個尖尖的頂（課本中指著下方）',
+          baseText: '1 個五邊形平面底面（有 5 隻角！）',
+          rollText: '側面是 5 塊平平的三角形，不會滾動',
+          tip: '好多小朋友見到 C 倒轉擺就以為係圓錐，快啲㩒「👆 睇頂部」或「⬆️ 企正睇」：頂面係有 5 隻角嘅五邊形，所以係「角錐」！'
+        },
+        {
+          id: 'D',
+          cat: '圓錐',
+          name: '圓錐',
+          poseText: '直立擺放（尖頂向上）',
+          palette: PALETTES.leafCone,
+          geom: buildCone(0.92, 1.66, 56),
+          textbookQuat: qRotX(14),
+          uprightQuat: qRotX(16),
+          apexText: '有一個尖尖的頂',
+          baseText: '1 個圓形平面底面（沒有角）',
+          rollText: '側面是彎彎的曲面，打橫放可以打圈滾動',
+          tip: '好像生日派對的尖帽！底部是圓形，上面收窄成一個尖頂。'
+        },
+        {
+          id: 'E',
+          cat: '角柱',
+          name: '長方柱（長方體）',
+          poseText: '直立擺放',
+          palette: PALETTES.peach,
+          geom: buildCuboid(1.06, 1.68, 0.90),
+          textbookQuat: qMul(qRotX(19), qRotY(-28)),
+          uprightQuat: qMul(qRotX(19), qRotY(-28)),
+          apexText: '沒有尖頂（上下一樣粗）',
+          baseText: '上下 2 個一樣大的長方形平面',
+          rollText: '6 個面全部平平的，放喺枱面企得好穩，唔會滾',
+          tip: '好似高高的牛奶盒或書櫃，上下兩頭一樣大小，都是角柱！'
+        },
+        {
+          id: 'F',
+          cat: '圓錐',
+          name: '圓錐',
+          poseText: '倒立擺放（尖頂向下，圓底朝上）',
+          palette: PALETTES.leafCone,
+          geom: buildCone(0.92, 1.66, 56),
+          textbookQuat: qMul(qRotX(24), qRotZ(180)),
+          uprightQuat: qRotX(16),
+          apexText: '有一個尖尖的頂（指著下方）',
+          baseText: '1 個圓形平面底面（在上方）',
+          rollText: '側面是曲面，打橫放會打圈滾動',
+          tip: 'F 同 D 其實係同一家族！F 只係好似雪糕甜筒咁倒轉擺，依然係「圓錐」！'
+        },
+        {
+          id: 'G',
+          cat: '角柱',
+          name: '三角柱',
+          poseText: '扁平放',
+          palette: PALETTES.peach,
+          geom: buildPrism(3, 1.22, 0.56, Math.PI / 2),
+          textbookQuat: qRotX(28),
+          uprightQuat: qMul(qRotX(22), qRotY(-16)),
+          apexText: '沒有尖頂（雖然底面係三角形，但上下一樣粗！）',
+          baseText: '上下 2 個一樣大的三角形平面',
+          rollText: '5 個面全部平平的，不會滾動',
+          tip: '留心睇側面！G 的側面是長方形，而且上下兩個三角形一樣大，所以是「角柱」，唔係角錐呀！'
+        },
+        {
+          id: 'H',
+          cat: '角柱',
+          name: '正方體（四角柱）',
+          poseText: '直立擺放',
+          palette: PALETTES.blue,
+          geom: buildCuboid(1.26, 1.26, 1.26),
+          textbookQuat: qMul(qRotX(20), qRotY(-30)),
+          uprightQuat: qMul(qRotX(20), qRotY(-30)),
+          apexText: '沒有尖頂',
+          baseText: '上下 2 個一樣大的正方形平面（6 個面都係正方形）',
+          rollText: '全部面都平平的，不會滾動',
+          tip: '正方體（好似骰仔、扭計骰）係特別的長方體，屬於「角柱」家族。'
+        },
+        {
+          id: 'I',
+          cat: '球',
+          name: '小球',
+          poseText: '圓滾滾的球體',
+          palette: PALETTES.greenBall,
+          geom: buildSphere(0.72),
+          textbookQuat: qMul(qRotX(18), qRotY(-22)),
+          uprightQuat: qMul(qRotX(18), qRotY(-22)),
+          apexText: '沒有尖頂',
+          baseText: '沒有平面底面，成個面都係曲面',
+          rollText: '向任何方向都能自由滾動',
+          tip: '雖然 I 比 A 細粒啲、顏色唔同，但形狀特徵完全一樣，都屬於「球」！'
+        },
+        {
+          id: 'J',
+          cat: '圓柱',
+          name: '細長圓柱',
+          poseText: '打橫斜放（好似飲管或鉛筆）',
+          palette: PALETTES.skyCylinder,
+          geom: buildCylinder(0.32, 2.15, 48),
+          textbookQuat: qMul(qRotX(10), qMul(qRotY(-24), qRotZ(-72))),
+          uprightQuat: qRotX(20),
+          apexText: '沒有尖頂（兩頭一樣粗）',
+          baseText: '左右兩端各有 1 個一樣大的圓形平面',
+          rollText: '中間是彎彎的曲面，打橫放好容易滾來滾去！',
+          tip: '試下㩒「⬆️ 企正睇」！J 企起身就變成高高的「圓柱」，所以打橫瞓低都依然係圓柱！'
+        },
+        {
+          id: 'K',
+          cat: '角柱',
+          name: '扁長方柱',
+          poseText: '平躺擺放（好似薄書本）',
+          palette: PALETTES.blue,
+          geom: buildCuboid(1.78, 0.34, 1.30),
+          textbookQuat: qMul(qRotX(27), qRotY(-24)),
+          uprightQuat: qMul(qRotX(25), qRotY(-22)),
+          apexText: '沒有尖頂',
+          baseText: '上下 2 個一樣大的長方形平面',
+          rollText: '全部是平平的面，不會滾動',
+          tip: '即使壓扁咗好似一塊朱古力片或圖書，只要上下多邊形一樣大、無尖頂，就係「角柱」！'
+        },
+        {
+          id: 'L',
+          cat: '角錐',
+          name: '三角錐',
+          poseText: '倒立擺放（尖頂向下，三角底朝上）',
+          palette: PALETTES.jade,
+          geom: buildPyramid(3, 0.96, 1.76, Math.PI / 2),
+          textbookQuat: qMul(qRotX(26), qMul(qRotY(-10), qRotZ(180))),
+          uprightQuat: qMul(qRotX(20), qRotY(-14)),
+          apexText: '有一個尖尖的頂（指著下方）',
+          baseText: '1 個三角形平面底面（有 3 隻角）',
+          rollText: '4 個面全部是三角形平面，不會滾動',
+          tip: 'L 係倒轉擺嘅三角錐！同 G（三角柱）比較下：L 有尖頂、側面係三角形；G 冇尖頂、側面係長方形。'
+        },
+        {
+          id: 'M',
+          cat: '角柱',
+          name: '五角柱',
+          poseText: '直立擺放',
+          palette: PALETTES.skyCylinder,
+          geom: buildPrism(5, 0.94, 1.54, -Math.PI / 2),
+          textbookQuat: qRotX(23),
+          uprightQuat: qRotX(23),
+          apexText: '沒有尖頂（上下一樣粗）',
+          baseText: '上下 2 個一樣大的五邊形平面（有 5 隻角）',
+          rollText: '側面是 5 塊長方形平面，不會滾動',
+          tip: '同 C（五角錐）比較一下！兩個都有五邊形底面，但 M 上下都有五邊形、唔尖，所以叫「五角柱」。'
+        },
+        {
+          id: 'N',
+          cat: '圓柱',
+          name: '粗矮圓柱',
+          poseText: '直立擺放（好似罐頭或圓蛋糕）',
+          palette: PALETTES.peach,
+          geom: buildCylinder(0.88, 1.22, 56),
+          textbookQuat: qRotX(22),
+          uprightQuat: qRotX(22),
+          apexText: '沒有尖頂（上下一樣粗）',
+          baseText: '上下 2 個一樣大的圓形平面',
+          rollText: '直立時放得好穩；如果打橫瞓低就會滾動！',
+          tip: 'N（矮胖罐頭）同 J（細長飲管）雖然高矮肥瘦唔同，但兩端都係圓形平面，全部都係「圓柱」！'
+        }
+      ];
+
+      function getShape(id) {
+        return SHAPES.find(function (s) { return s.id === id; }) || SHAPES[0];
+      }
+
+      /* ---------------- Pure-JS 3D Canvas Renderer ---------------- */
+      var CAM_DIST = 5.2;
+      var LIGHT_DIR = vNorm([-0.42, 0.72, 0.55]);
+
+      function projectPoint(pt, cx, cy, focal) {
+        var depth = CAM_DIST - pt[2];
+        var scale = focal / depth;
+        return [cx + pt[0] * scale, cy - pt[1] * scale, scale];
+      }
+
+      function computeFaceFill(normal, palette, isBase, highlightBase, alpha) {
+        var diffuse = Math.max(-1, Math.min(1, vDot(normal, LIGHT_DIR)));
+        var cBase = hexToRgb(palette.base);
+        var cLight = hexToRgb(palette.light);
+        var cDark = hexToRgb(palette.dark);
+        var col;
+        if (diffuse >= 0) {
+          col = mixRgb(cBase, cLight, diffuse * 0.78);
+        } else {
+          col = mixRgb(cBase, cDark, (-diffuse) * 0.72);
+        }
+        if (highlightBase && isBase) {
+          var gold = [253, 224, 71];
+          col = mixRgb(col, gold, 0.48);
+        }
+        return rgbStr(col, alpha);
+      }
+
+      function renderShapeToCtx(ctx, w, h, shape, quat, opts) {
+        opts = opts || {};
+        var zoom = opts.zoom || 1;
+        var xray = !!opts.xray;
+        var highlightBase = !!opts.highlightBase;
+        var showLabels = !!opts.showLabels;
+        var isThumb = !!opts.isThumb;
+
+        ctx.clearRect(0, 0, w, h);
+
+        var cx = w * 0.5;
+        var cy = h * (isThumb ? 0.5 : 0.48);
+        var focal = Math.min(w, h) * (isThumb ? 1.52 : 1.18) * zoom;
+        var camPos = [0, 0, CAM_DIST];
+        var geom = shape.geom;
+        var pal = shape.palette;
+
+        // Ground shadow (non-thumbnail)
+        if (!isThumb) {
+          var shadowR = geom.boundRadius * (focal / CAM_DIST) * 0.68;
+          var shadowY = cy + geom.boundRadius * (focal / CAM_DIST) * 0.72 + 12;
+          if (shadowY < h - 8) {
+            var grad = ctx.createRadialGradient(cx, shadowY, 4, cx, shadowY, shadowR);
+            grad.addColorStop(0, 'rgba(61, 49, 74, 0.14)');
+            grad.addColorStop(1, 'rgba(61, 49, 74, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(cx, shadowY, shadowR, shadowR * 0.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (geom.kind === 'poly') {
+          var rVerts = geom.verts.map(function (v) { return qRotateVec(quat, v); });
+          var pVerts = rVerts.map(function (v) { return projectPoint(v, cx, cy, focal); });
+
+          var faceItems = geom.faces.map(function (f, fi) {
+            var rn = qRotateVec(quat, f.normal);
+            var rc = qRotateVec(quat, f.centroid);
+            var facing = vDot(rn, vSub(camPos, rc)) > 0;
+            return { face: f, fi: fi, rn: rn, rc: rc, facing: facing };
+          });
+
+          function drawPolyFace(item, alpha, strokeColor, lineWidth, dashed) {
+            var idx = item.face.indices;
+            ctx.beginPath();
+            ctx.moveTo(pVerts[idx[0]][0], pVerts[idx[0]][1]);
+            for (var k = 1; k < idx.length; k++) {
+              ctx.lineTo(pVerts[idx[k]][0], pVerts[idx[k]][1]);
+            }
+            ctx.closePath();
+            ctx.fillStyle = computeFaceFill(item.rn, pal, item.face.isBase, highlightBase, alpha);
+            ctx.fill();
+            if (strokeColor) {
+              ctx.save();
+              ctx.strokeStyle = strokeColor;
+              ctx.lineWidth = lineWidth;
+              ctx.lineJoin = 'round';
+              if (dashed) ctx.setLineDash([5, 4]);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          if (xray) {
+            var backFaces = faceItems.filter(function (x) { return !x.facing; }).sort(function (a, b) { return a.rc[2] - b.rc[2]; });
+            var frontFaces = faceItems.filter(function (x) { return x.facing; }).sort(function (a, b) { return a.rc[2] - b.rc[2]; });
+            backFaces.forEach(function (it) { drawPolyFace(it, 0.26, null, 0, false); });
+            // Dashed back edges
+            ctx.save();
+            ctx.strokeStyle = 'rgba(61, 49, 74, 0.42)';
+            ctx.lineWidth = isThumb ? 1.2 : 1.7;
+            ctx.setLineDash([5, 4]);
+            geom.edges.forEach(function (e) {
+              var anyFront = e.faces.some(function (fi) { return faceItems[fi].facing; });
+              if (!anyFront) {
+                ctx.beginPath();
+                ctx.moveTo(pVerts[e.a][0], pVerts[e.a][1]);
+                ctx.lineTo(pVerts[e.b][0], pVerts[e.b][1]);
+                ctx.stroke();
+              }
+            });
+            ctx.restore();
+
+            frontFaces.forEach(function (it) { drawPolyFace(it, 0.56, null, 0, false); });
+            // Solid front edges
+            ctx.save();
+            ctx.strokeStyle = pal.stroke;
+            ctx.lineWidth = isThumb ? 1.5 : 2.3;
+            ctx.lineCap = 'round';
+            geom.edges.forEach(function (e) {
+              var anyFront = e.faces.some(function (fi) { return faceItems[fi].facing; });
+              if (anyFront) {
+                ctx.beginPath();
+                ctx.moveTo(pVerts[e.a][0], pVerts[e.a][1]);
+                ctx.lineTo(pVerts[e.b][0], pVerts[e.b][1]);
+                ctx.stroke();
+              }
+            });
+            ctx.restore();
+
+            if (!isThumb) {
+              pVerts.forEach(function (pv) {
+                ctx.fillStyle = pal.stroke;
+                ctx.beginPath();
+                ctx.arc(pv[0], pv[1], 3, 0, Math.PI * 2);
+                ctx.fill();
+              });
+            }
+          } else {
+            var visible = faceItems.filter(function (x) { return x.facing; }).sort(function (a, b) { return a.rc[2] - b.rc[2]; });
+            visible.forEach(function (it) {
+              var isHl = highlightBase && it.face.isBase;
+              drawPolyFace(it, 1, isHl ? '#D97706' : pal.stroke, isHl ? (isThumb ? 2 : 3) : (isThumb ? 1.5 : 2.2), false);
+            });
+          }
+        } else if (geom.kind === 'cylinder') {
+          var segs = geom.segs;
+          var rTop = geom.topRing.map(function (v) { return qRotateVec(quat, v); });
+          var rBot = geom.botRing.map(function (v) { return qRotateVec(quat, v); });
+          var pTop = rTop.map(function (v) { return projectPoint(v, cx, cy, focal); });
+          var pBot = rBot.map(function (v) { return projectPoint(v, cx, cy, focal); });
+
+          var topN = qRotateVec(quat, [0, 1, 0]);
+          var botN = qRotateVec(quat, [0, -1, 0]);
+          var topC = qRotateVec(quat, geom.topCenter);
+          var botC = qRotateVec(quat, geom.baseCenter);
+          var topFacing = vDot(topN, vSub(camPos, topC)) > 0;
+          var botFacing = vDot(botN, vSub(camPos, botC)) > 0;
+
+          var strips = [];
+          for (var i = 0; i < segs; i++) {
+            var next = (i + 1) % segs;
+            var ang = ((i + 0.5) * 2 * Math.PI) / segs;
+            var sn = qRotateVec(quat, [Math.cos(ang), 0, Math.sin(ang)]);
+            var sm = [
+              (rTop[i][0] + rTop[next][0] + rBot[i][0] + rBot[next][0]) * 0.25,
+              (rTop[i][1] + rTop[next][1] + rBot[i][1] + rBot[next][1]) * 0.25,
+              (rTop[i][2] + rTop[next][2] + rBot[i][2] + rBot[next][2]) * 0.25
+            ];
+            var sf = vDot(sn, vSub(camPos, sm)) > 0;
+            strips.push({ i: i, next: next, sn: sn, sm: sm, facing: sf });
+          }
+
+          function drawCap(pts, n, facing, alpha) {
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+            ctx.closePath();
+            ctx.fillStyle = computeFaceFill(n, pal, true, highlightBase, alpha);
+            ctx.fill();
+            if (highlightBase && (facing || xray)) {
+              ctx.save();
+              ctx.strokeStyle = '#D97706';
+              ctx.lineWidth = isThumb ? 1.8 : 2.8;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          function drawStrip(st, alpha) {
+            ctx.beginPath();
+            ctx.moveTo(pTop[st.i][0], pTop[st.i][1]);
+            ctx.lineTo(pTop[st.next][0], pTop[st.next][1]);
+            ctx.lineTo(pBot[st.next][0], pBot[st.next][1]);
+            ctx.lineTo(pBot[st.i][0], pBot[st.i][1]);
+            ctx.closePath();
+            var col = computeFaceFill(st.sn, pal, false, false, alpha);
+            ctx.fillStyle = col;
+            ctx.fill();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
+
+          if (xray) {
+            if (!topFacing) drawCap(pTop, topN, false, 0.25);
+            if (!botFacing) drawCap(pBot, botN, false, 0.25);
+            strips.filter(function (s) { return !s.facing; }).sort(function (a, b) { return a.sm[2] - b.sm[2]; }).forEach(function (s) { drawStrip(s, 0.22); });
+            strips.filter(function (s) { return s.facing; }).sort(function (a, b) { return a.sm[2] - b.sm[2]; }).forEach(function (s) { drawStrip(s, 0.52); });
+            if (topFacing) drawCap(pTop, topN, true, 0.58);
+            if (botFacing) drawCap(pBot, botN, true, 0.58);
+          } else {
+            strips.filter(function (s) { return s.facing; }).sort(function (a, b) { return a.sm[2] - b.sm[2]; }).forEach(function (s) { drawStrip(s, 1); });
+            if (topFacing) drawCap(pTop, topN, true, 1);
+            if (botFacing) drawCap(pBot, botN, true, 1);
+          }
+
+          // Clean Rim & Silhouette Outlines
+          var lw = isThumb ? 1.5 : 2.2;
+          function strokeRim(pts, capFacing) {
+            for (var i = 0; i < segs; i++) {
+              var next = (i + 1) % segs;
+              var vis = capFacing || strips[i].facing;
+              if (!vis && !xray) continue;
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(pts[i][0], pts[i][1]);
+              ctx.lineTo(pts[next][0], pts[next][1]);
+              ctx.strokeStyle = vis ? (highlightBase && capFacing ? '#D97706' : pal.stroke) : 'rgba(61,49,74,0.36)';
+              ctx.lineWidth = vis ? (highlightBase && capFacing ? lw + 0.7 : lw) : lw * 0.75;
+              ctx.lineCap = 'round';
+              if (!vis) ctx.setLineDash([4, 4]);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          strokeRim(pTop, topFacing);
+          strokeRim(pBot, botFacing);
+
+          ctx.save();
+          ctx.strokeStyle = pal.stroke;
+          ctx.lineWidth = lw;
+          ctx.lineCap = 'round';
+          for (var i = 0; i < segs; i++) {
+            var prev = (i - 1 + segs) % segs;
+            if (strips[i].facing !== strips[prev].facing) {
+              ctx.beginPath();
+              ctx.moveTo(pTop[i][0], pTop[i][1]);
+              ctx.lineTo(pBot[i][0], pBot[i][1]);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        } else if (geom.kind === 'cone') {
+          var segsC = geom.segs;
+          var rBase = geom.baseRing.map(function (v) { return qRotateVec(quat, v); });
+          var pBase = rBase.map(function (v) { return projectPoint(v, cx, cy, focal); });
+          var rApex = qRotateVec(quat, geom.apex);
+          var pApex = projectPoint(rApex, cx, cy, focal);
+
+          var baseN = qRotateVec(quat, [0, -1, 0]);
+          var baseC = qRotateVec(quat, geom.baseCenter);
+          var baseFacing = vDot(baseN, vSub(camPos, baseC)) > 0;
+
+          var slant = Math.atan2(geom.radius, geom.height);
+          var cosSl = Math.cos(slant);
+          var sinSl = Math.sin(slant);
+
+          var tris = [];
+          for (var i = 0; i < segsC; i++) {
+            var next = (i + 1) % segsC;
+            var ang = ((i + 0.5) * 2 * Math.PI) / segsC;
+            var ln = [cosSl * Math.cos(ang), sinSl, cosSl * Math.sin(ang)];
+            var sn = qRotateVec(quat, ln);
+            var sm = [
+              (rBase[i][0] + rBase[next][0] + rApex[0]) / 3,
+              (rBase[i][1] + rBase[next][1] + rApex[1]) / 3,
+              (rBase[i][2] + rBase[next][2] + rApex[2]) / 3
+            ];
+            var sf = vDot(sn, vSub(camPos, sm)) > 0;
+            tris.push({ i: i, next: next, sn: sn, sm: sm, facing: sf });
+          }
+
+          function drawConeBase(alpha) {
+            ctx.beginPath();
+            ctx.moveTo(pBase[0][0], pBase[0][1]);
+            for (var k = 1; k < pBase.length; k++) ctx.lineTo(pBase[k][0], pBase[k][1]);
+            ctx.closePath();
+            ctx.fillStyle = computeFaceFill(baseN, pal, true, highlightBase, alpha);
+            ctx.fill();
+          }
+
+          function drawConeTri(tr, alpha) {
+            ctx.beginPath();
+            ctx.moveTo(pBase[tr.i][0], pBase[tr.i][1]);
+            ctx.lineTo(pBase[tr.next][0], pBase[tr.next][1]);
+            ctx.lineTo(pApex[0], pApex[1]);
+            ctx.closePath();
+            var col = computeFaceFill(tr.sn, pal, false, false, alpha);
+            ctx.fillStyle = col;
+            ctx.fill();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
+
+          if (xray) {
+            if (!baseFacing) drawConeBase(0.26);
+            tris.filter(function (t) { return !t.facing; }).sort(function (a, b) { return a.sm[2] - b.sm[2]; }).forEach(function (t) { drawConeTri(t, 0.22); });
+            tris.filter(function (t) { return t.facing; }).sort(function (a, b) { return a.sm[2] - b.sm[2]; }).forEach(function (t) { drawConeTri(t, 0.54); });
+            if (baseFacing) drawConeBase(0.60);
+          } else {
+            tris.filter(function (t) { return t.facing; }).sort(function (a, b) { return a.sm[2] - b.sm[2]; }).forEach(function (t) { drawConeTri(t, 1); });
+            if (baseFacing) drawConeBase(1);
+          }
+
+          var lwC = isThumb ? 1.5 : 2.2;
+          for (var i = 0; i < segsC; i++) {
+            var next = (i + 1) % segsC;
+            var vis = baseFacing || tris[i].facing;
+            if (!vis && !xray) continue;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pBase[i][0], pBase[i][1]);
+            ctx.lineTo(pBase[next][0], pBase[next][1]);
+            ctx.strokeStyle = vis ? (highlightBase ? '#D97706' : pal.stroke) : 'rgba(61,49,74,0.36)';
+            ctx.lineWidth = vis ? (highlightBase ? lwC + 0.8 : lwC) : lwC * 0.75;
+            ctx.lineCap = 'round';
+            if (!vis) ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.strokeStyle = pal.stroke;
+          ctx.lineWidth = lwC;
+          ctx.lineCap = 'round';
+          for (var i = 0; i < segsC; i++) {
+            var prev = (i - 1 + segsC) % segsC;
+            if (tris[i].facing !== tris[prev].facing) {
+              ctx.beginPath();
+              ctx.moveTo(pBase[i][0], pBase[i][1]);
+              ctx.lineTo(pApex[0], pApex[1]);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        } else if (geom.kind === 'sphere') {
+          var r = geom.radius;
+          var rProj = (focal * r) / Math.sqrt(CAM_DIST * CAM_DIST - r * r);
+          var gx = cx - rProj * 0.34;
+          var gy = cy - rProj * 0.36;
+          var gradS = ctx.createRadialGradient(gx, gy, rProj * 0.08, cx, cy, rProj * 1.05);
+          gradS.addColorStop(0, pal.light);
+          gradS.addColorStop(0.55, pal.base);
+          gradS.addColorStop(1, pal.dark);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, rProj, 0, Math.PI * 2);
+          ctx.globalAlpha = xray ? 0.52 : 1;
+          ctx.fillStyle = gradS;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = pal.stroke;
+          ctx.lineWidth = isThumb ? 1.5 : 2.3;
+          ctx.stroke();
+
+          // Subtle rotating 3D great circles so rotation is clearly visible
+          if (!isThumb) {
+            var rings = [
+              function (t) { return [r * Math.cos(t), 0, r * Math.sin(t)]; },
+              function (t) { return [r * Math.cos(t), r * Math.sin(t), 0]; }
+            ];
+            rings.forEach(function (fn) {
+              var steps = 48;
+              for (var s = 0; s < steps; s++) {
+                var a1 = (s * 2 * Math.PI) / steps;
+                var a2 = ((s + 1) * 2 * Math.PI) / steps;
+                var v1 = qRotateVec(quat, fn(a1));
+                var v2 = qRotateVec(quat, fn(a2));
+                var front = (v1[2] + v2[2]) * 0.5 >= 0;
+                if (!front && !xray) continue;
+                var p1 = projectPoint(v1, cx, cy, focal);
+                var p2 = projectPoint(v2, cx, cy, focal);
+                ctx.beginPath();
+                ctx.moveTo(p1[0], p1[1]);
+                ctx.lineTo(p2[0], p2[1]);
+                ctx.strokeStyle = front ? (xray ? 'rgba(61,49,74,0.45)' : 'rgba(255,255,255,0.34)') : 'rgba(61,49,74,0.22)';
+                ctx.lineWidth = front ? 1.4 : 1.1;
+                ctx.setLineDash(front ? [] : [4, 4]);
+                ctx.stroke();
+              }
+            });
+            ctx.setLineDash([]);
+            var pole = qRotateVec(quat, [0, r, 0]);
+            if (pole[2] > 0 || xray) {
+              var pp = projectPoint(pole, cx, cy, focal);
+              ctx.fillStyle = pole[2] > 0 ? 'rgba(255,255,255,0.85)' : 'rgba(61,49,74,0.4)';
+              ctx.beginPath();
+              ctx.arc(pp[0], pp[1], 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        // Apex glow dot when highlighting base/features
+        if (!isThumb && highlightBase && geom.apex) {
+          var ra = qRotateVec(quat, geom.apex);
+          var pa = projectPoint(ra, cx, cy, focal);
+          ctx.save();
+          ctx.fillStyle = '#EC4899';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(pa[0], pa[1], 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Feature Callout Badges
+        if (!isThumb && showLabels) {
+          var callouts = [];
+          if (geom.kind === 'sphere') {
+            var sp = projectPoint(qRotateVec(quat, [0, 0, geom.radius]), cx, cy, focal);
+            callouts.push({ pt: sp, text: '曲面（會滾動）', bg: '#FEF3C7', border: '#F59E0B', fg: '#92400E', dx: 0, dy: 0 });
+          } else {
+            if (geom.apex) {
+              var ap = projectPoint(qRotateVec(quat, geom.apex), cx, cy, focal);
+              callouts.push({ pt: ap, text: '尖頂', bg: '#FCE7F3', border: '#EC4899', fg: '#9D174D', dx: 18, dy: -22 });
+            }
+            if (geom.baseCenter) {
+              var bc = projectPoint(qRotateVec(quat, geom.baseCenter), cx, cy, focal);
+              var baseLbl = (shape.cat === '圓柱' || shape.cat === '圓錐') ? '圓形平面底' : '多邊形平面底';
+              callouts.push({ pt: bc, text: baseLbl, bg: '#E0F2FE', border: '#0284C7', fg: '#075985', dx: -16, dy: 24 });
+            }
+            if (geom.sideCenter) {
+              var sc = projectPoint(qRotateVec(quat, geom.sideCenter), cx, cy, focal);
+              var sideLbl = (shape.cat === '圓柱' || shape.cat === '圓錐') ? '曲面' : '平平側面';
+              callouts.push({ pt: sc, text: sideLbl, bg: '#DCFCE7', border: '#16A34A', fg: '#166534', dx: 26, dy: 6 });
+            }
+          }
+          callouts.forEach(function (c) {
+            drawCalloutPill(ctx, c.pt[0], c.pt[1], c.dx, c.dy, c.text, c.bg, c.border, c.fg, w, h);
+          });
+        }
+
+        // Tiny non-intrusive 3D axis gizmo bottom-right
+        if (!isThumb) {
+          drawAxisGizmo(ctx, w - 34, h - 32, quat);
+        }
+      }
+
+      function drawCalloutPill(ctx, px, py, dx, dy, text, bg, border, fg, w, h) {
+        ctx.save();
+        ctx.font = '800 12px "PingFang HK", "Noto Sans TC", sans-serif';
+        var tw = ctx.measureText(text).width;
+        var pw = tw + 16;
+        var ph = 24;
+        var bx = Math.max(8, Math.min(w - pw - 8, px + dx - pw / 2));
+        var by = Math.max(8, Math.min(h - ph - 8, py + dy - ph / 2));
+
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(bx + pw / 2, by + ph / 2);
+        ctx.stroke();
+
+        ctx.fillStyle = border;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        roundRect(ctx, bx, by, pw, ph, 12);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + pw / 2, by + ph / 2 + 0.5);
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawAxisGizmo(ctx, gx, gy, quat) {
+        ctx.save();
+        var axes = [
+          { v: [1, 0, 0], c: '#EF4444' },
+          { v: [0, 1, 0], c: '#10B981' },
+          { v: [0, 0, 1], c: '#3B82F6' }
+        ];
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 18, 0, Math.PI * 2);
+        ctx.fill();
+        axes.forEach(function (a) {
+          var rv = qRotateVec(quat, a.v);
+          ctx.strokeStyle = a.c;
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.lineTo(gx + rv[0] * 13, gy - rv[1] * 13);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      /* ---------------- Interactive 3D Viewport Controller ---------------- */
+      function createViewport(canvas, initialShape, opts) {
+        opts = opts || {};
+        var state = {
+          canvas: canvas,
+          ctx: canvas.getContext('2d'),
+          shape: initialShape,
+          quat: initialShape.textbookQuat.slice(),
+          zoom: 1,
+          xray: false,
+          highlightBase: false,
+          showLabels: false,
+          autoSpin: false,
+          velX: 0,
+          velY: 0,
+          dragging: false,
+          lastX: 0,
+          lastY: 0,
+          anim: null,
+          width: 300,
+          height: 300,
+          onInteract: opts.onInteract || null,
+          onSyncDrag: opts.onSyncDrag || null
+        };
+
+        function resize() {
+          var rect = canvas.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          state.width = rect.width;
+          state.height = rect.height;
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        if ('ResizeObserver' in window) {
+          var ro = new ResizeObserver(resize);
+          ro.observe(canvas);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function applyDragDelta(dx, dy) {
+          var dqY = qFromAxisAngle(0, 1, 0, dx * 0.0085);
+          var dqX = qFromAxisAngle(1, 0, 0, dy * 0.0085);
+          state.quat = qNorm(qMul(dqX, qMul(dqY, state.quat)));
+        }
+
+        function animateTo(targetQuat, duration) {
+          state.anim = {
+            from: state.quat.slice(),
+            to: targetQuat.slice(),
+            start: performance.now(),
+            duration: duration || 340
+          };
+          state.velX = 0;
+          state.velY = 0;
+        }
+
+        canvas.addEventListener('pointerdown', function (e) {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          state.dragging = true;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          state.velX = 0;
+          state.velY = 0;
+          state.anim = null;
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          if (state.onInteract) state.onInteract();
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!state.dragging) return;
+          var dx = e.clientX - state.lastX;
+          var dy = e.clientY - state.lastY;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          applyDragDelta(dx, dy);
+          state.velX = dx;
+          state.velY = dy;
+          if (state.onSyncDrag) state.onSyncDrag(dx, dy);
+        });
+
+        function endDrag(e) {
+          if (!state.dragging) return;
+          state.dragging = false;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+
+        canvas.addEventListener('dblclick', function () {
+          animateTo(state.shape.textbookQuat, 360);
+          playTone('pop');
+        });
+
+        canvas.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          var factor = e.deltaY < 0 ? 1.07 : 0.93;
+          state.zoom = Math.max(0.65, Math.min(1.75, state.zoom * factor));
+        }, { passive: false });
+
+        canvas.addEventListener('keydown', function (e) {
+          var step = 12;
+          if (e.key === 'ArrowLeft') { e.preventDefault(); applyDragDelta(-step, 0); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); applyDragDelta(step, 0); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); applyDragDelta(0, -step); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); applyDragDelta(0, step); }
+        });
+
+        function tick(now) {
+          if (state.anim) {
+            var p = Math.min(1, (now - state.anim.start) / state.anim.duration);
+            var ease = 1 - Math.pow(1 - p, 3);
+            state.quat = qSlerp(state.anim.from, state.anim.to, ease);
+            if (p >= 1) state.anim = null;
+          } else if (!state.dragging) {
+            if (Math.abs(state.velX) > 0.08 || Math.abs(state.velY) > 0.08) {
+              applyDragDelta(state.velX, state.velY);
+              state.velX *= 0.91;
+              state.velY *= 0.91;
+            } else if (state.autoSpin) {
+              var dq = qFromAxisAngle(0, 1, 0, 0.014);
+              state.quat = qNorm(qMul(dq, state.quat));
+            }
+          }
+          if (state.width > 10 && state.height > 10) {
+            renderShapeToCtx(state.ctx, state.width, state.height, state.shape, state.quat, {
+              zoom: state.zoom,
+              xray: state.xray,
+              highlightBase: state.highlightBase,
+              showLabels: state.showLabels
+            });
+          }
+        }
+
+        return {
+          state: state,
+          resize: resize,
+          tick: tick,
+          animateTo: animateTo,
+          applyDragDelta: applyDragDelta,
+          setShape: function (sh, resetPose) {
+            state.shape = sh;
+            if (resetPose) {
+              state.zoom = 1;
+              animateTo(sh.textbookQuat, 320);
+            }
+          },
+          applyPreset: function (preset) {
+            var q;
+            if (preset === 'textbook') q = state.shape.textbookQuat;
+            else if (preset === 'upright') q = state.shape.uprightQuat;
+            else if (preset === 'bottom') q = qMul(qRotX(-82), qRotY(-8));
+            else if (preset === 'top') q = qMul(qRotX(82), qRotY(-8));
+            else if (preset === 'side') q = qMul(qRotX(4), qRotY(-34));
+            if (q) animateTo(q, 350);
+          }
+        };
+      }
+
+      /* ---------------- Generate 3D Thumbnails ---------------- */
+      var thumbUrls = {};
+      function buildThumbnails() {
+        var c = document.createElement('canvas');
+        var size = 128;
+        c.width = size;
+        c.height = size;
+        var ctx = c.getContext('2d');
+        SHAPES.forEach(function (sh) {
+          renderShapeToCtx(ctx, size, size, sh, sh.textbookQuat, { isThumb: true });
+          thumbUrls[sh.id] = c.toDataURL('image/png');
+        });
+      }
+      buildThumbnails();
+
+      /* ---------------- App State & Viewports ---------------- */
+      var currentShapeId = 'C';
+      var quizMode = false;
+      var syncRotate = true;
+      var sortSelectedId = 'A';
+      var sortPlaced = {};
+      var showAllAnswers = false;
+
+      var mainVp = createViewport(document.getElementById('canvas-main'), getShape('C'), {
+        onInteract: function () {
+          document.getElementById('main-drag-hint').classList.add('hidden');
+        }
+      });
+
+      var leftVp = createViewport(document.getElementById('canvas-left'), getShape('C'), {
+        onSyncDrag: function (dx, dy) {
+          if (syncRotate) rightVp.applyDragDelta(dx, dy);
+        }
+      });
+
+      var rightVp = createViewport(document.getElementById('canvas-right'), getShape('F'), {
+        onSyncDrag: function (dx, dy) {
+          if (syncRotate) leftVp.applyDragDelta(dx, dy);
+        }
+      });
+
+      var sortVp = createViewport(document.getElementById('canvas-sort'), getShape('A'));
+
+      function loop(now) {
+        mainVp.tick(now);
+        leftVp.tick(now);
+        rightVp.tick(now);
+        sortVp.tick(now);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      /* ---------------- Tab 1: Shape Strip & Info ---------------- */
+      function renderShapeStrip() {
+        var strip = document.getElementById('shape-strip');
+        strip.innerHTML = '';
+        SHAPES.forEach(function (sh) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shape-thumb-btn' + (sh.id === currentShapeId ? ' active' : '');
+          btn.title = '圖形 ' + sh.id + '（' + sh.name + '）';
+          btn.setAttribute('aria-label', '圖形 ' + sh.id);
+
+          var lbl = document.createElement('span');
+          lbl.className = 'thumb-letter';
+          lbl.textContent = sh.id;
+
+          var img = document.createElement('img');
+          img.className = 'thumb-img';
+          img.src = thumbUrls[sh.id];
+          img.alt = '圖形 ' + sh.id;
+
+          btn.appendChild(lbl);
+          btn.appendChild(img);
+          btn.addEventListener('click', function () {
+            selectMainShape(sh.id);
+            playTone('tap');
+          });
+          strip.appendChild(btn);
+        });
+      }
+
+      function selectMainShape(id) {
+        currentShapeId = id;
+        var sh = getShape(id);
+        mainVp.setShape(sh, true);
+        renderShapeStrip();
+        updateMainInfo();
+      }
+
+      function updateMainInfo() {
+        var sh = getShape(currentShapeId);
+        document.getElementById('main-stage-pill').textContent = '圖形 ' + sh.id;
+        document.getElementById('info-letter').textContent = sh.id;
+
+        var sphereNote = document.getElementById('sphere-base-note');
+        if (mainVp.state.highlightBase && sh.cat === '球') {
+          sphereNote.classList.add('visible');
+        } else {
+          sphereNote.classList.remove('visible');
+        }
+
+        var badge = document.getElementById('info-cat-badge');
+        var detailsEl = document.getElementById('info-details');
+        var hiddenBox = document.getElementById('quiz-hidden-area');
+        var quizBtn = document.getElementById('btn-quiz-toggle');
+
+        if (quizMode) {
+          document.getElementById('info-name').textContent = '神秘立體圖形 ' + sh.id;
+          document.getElementById('info-pose').textContent = '請轉動左邊圖形觀察後再作答';
+          badge.className = 'cat-badge';
+          badge.style.background = '#F3F4F6';
+          badge.style.color = '#4B5563';
+          badge.style.border = '2px solid #D1D5DB';
+          badge.textContent = '❓ 估下係邊類';
+          detailsEl.style.display = 'none';
+          hiddenBox.style.display = 'block';
+          quizBtn.textContent = '👀 顯示分類答案';
+          renderGuessButtons();
+        } else {
+          document.getElementById('info-name').textContent = sh.name;
+          document.getElementById('info-pose').textContent = '課本角度：' + sh.poseText;
+          badge.removeAttribute('style');
+          badge.className = 'cat-badge ' + CAT_META[sh.cat].cls;
+          badge.textContent = sh.cat;
+          detailsEl.style.display = 'block';
+          hiddenBox.style.display = 'none';
+          quizBtn.textContent = '🙈 考考小朋友（先轉後估）';
+          document.getElementById('trait-apex').textContent = sh.apexText;
+          document.getElementById('trait-base').textContent = sh.baseText;
+          document.getElementById('trait-roll').textContent = sh.rollText;
+          document.getElementById('info-tip').textContent = '💡 小提示：' + sh.tip;
+        }
+      }
+
+      function renderGuessButtons() {
+        var box = document.getElementById('guess-buttons');
+        var fb = document.getElementById('guess-feedback');
+        box.innerHTML = '';
+        fb.textContent = '';
+        Object.keys(CAT_META).forEach(function (cat) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tool-btn';
+          b.textContent = cat;
+          b.addEventListener('click', function () {
+            var sh = getShape(currentShapeId);
+            if (sh.cat === cat) {
+              playTone('success');
+              fb.style.color = '#065F46';
+              fb.textContent = '🎉 答啱喇！圖形 ' + sh.id + ' 就係【' + sh.cat + '】（' + sh.name + '）！';
+              speakText('答啱喇！圖形 ' + sh.id + ' 係' + sh.cat);
+              setTimeout(function () {
+                if (quizMode) {
+                  quizMode = false;
+                  updateMainInfo();
+                }
+              }, 1100);
+            } else {
+              playTone('gentle');
+              fb.style.color = '#B45309';
+              fb.textContent = '唔係' + cat + '喔，試下撳「👇 睇底面」或「⬆️ 企正睇」再望清楚！';
+            }
+          });
+          box.appendChild(b);
+        });
+      }
+
+      /* ---------------- Main Toolbar Events ---------------- */
+      document.querySelectorAll('#tab-explore [data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          mainVp.applyPreset(btn.getAttribute('data-preset'));
+          playTone('pop');
+        });
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', function () {
+        mainVp.state.zoom = Math.min(1.75, mainVp.state.zoom * 1.15);
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', function () {
+        mainVp.state.zoom = Math.max(0.65, mainVp.state.zoom * 0.87);
+      });
+
+      document.getElementById('btn-xray').addEventListener('click', function () {
+        mainVp.state.xray = !mainVp.state.xray;
+        this.classList.toggle('active', mainVp.state.xray);
+        playTone('tap');
+      });
+
+      document.getElementById('btn-base').addEventListener('click', function () {
+        mainVp.state.highlightBase = !mainVp.state.highlightBase;
+        this.classList.toggle('active-gold', mainVp.state.highlightBase);
+        updateMainInfo();
+        playTone('tap');
+      });
+
+      document.getElementById('btn-labels').addEventListener('click', function () {
+        mainVp.state.showLabels = !mainVp.state.showLabels;
+        this.classList.toggle('active-purple', mainVp.state.showLabels);
+        playTone('tap');
+      });
+
+      document.getElementById('btn-spin').addEventListener('click', function () {
+        mainVp.state.autoSpin = !mainVp.state.autoSpin;
+        this.classList.toggle('active', mainVp.state.autoSpin);
+        playTone('tap');
+      });
+
+      document.getElementById('btn-speak').addEventListener('click', function () {
+        var sh = getShape(currentShapeId);
+        var msg = quizMode
+          ? ('這是圖形 ' + sh.id + '，請轉一轉睇清楚佢有冇尖頂同底面係咩形狀。')
+          : ('圖形 ' + sh.id + ' 係' + sh.name + '，屬於' + sh.cat + '。' + sh.apexText + '，' + sh.baseText + '。' + sh.rollText);
+        speakText(msg);
+      });
+
+      document.getElementById('btn-quiz-toggle').addEventListener('click', function () {
+        quizMode = !quizMode;
+        updateMainInfo();
+        playTone('tap');
+      });
+
+      /* ---------------- Tab 2: Compare ---------------- */
+      function populateCompareSelects() {
+        var selL = document.getElementById('select-left');
+        var selR = document.getElementById('select-right');
+        [selL, selR].forEach(function (sel) {
+          sel.innerHTML = '';
+          SHAPES.forEach(function (sh) {
+            var opt = document.createElement('option');
+            opt.value = sh.id;
+            opt.textContent = '圖形 ' + sh.id + ' · ' + sh.name + '（' + sh.cat + '）';
+            sel.appendChild(opt);
+          });
+        });
+        selL.value = 'C';
+        selR.value = 'F';
+      }
+
+      function updateCompareUI() {
+        var sl = leftVp.state.shape;
+        var sr = rightVp.state.shape;
+        var bl = document.getElementById('badge-left');
+        var br = document.getElementById('badge-right');
+        bl.className = 'cat-badge ' + CAT_META[sl.cat].cls;
+        bl.textContent = sl.cat;
+        br.className = 'cat-badge ' + CAT_META[sr.cat].cls;
+        br.textContent = sr.cat;
+
+        var sameCat = sl.cat === sr.cat;
+        var sum = document.getElementById('compare-summary');
+        sum.innerHTML =
+          '<h3>🔍 ' + sl.id + '（' + sl.name + '） vs ' + sr.id + '（' + sr.name + '）觀察重點</h3>' +
+          '<p style="margin:0 0 10px;font-weight:800;color:' + (sameCat ? '#065F46' : '#9A3412') + ';">' +
+          (sameCat
+            ? '✅ 它們屬於同一大類：【' + sl.cat + '】！就算擺放方向或大小唔同，特徵都一樣。'
+            : '⚡ 它們屬於不同類別：' + sl.id + ' 係【' + sl.cat + '】，' + sr.id + ' 係【' + sr.cat + '】！') +
+          '</p>' +
+          '<div class="compare-cols">' +
+          '<div class="trait-box"><strong>圖形 ' + sl.id + '（' + sl.cat + '）</strong><br>・' + sl.apexText + '<br>・' + sl.baseText + '</div>' +
+          '<div class="trait-box"><strong>圖形 ' + sr.id + '（' + sr.cat + '）</strong><br>・' + sr.apexText + '<br>・' + sr.baseText + '</div>' +
+          '</div>';
+      }
+
+      populateCompareSelects();
+      updateCompareUI();
+
+      document.getElementById('select-left').addEventListener('change', function () {
+        leftVp.setShape(getShape(this.value), true);
+        updateCompareUI();
+        playTone('tap');
+      });
+      document.getElementById('select-right').addEventListener('change', function () {
+        rightVp.setShape(getShape(this.value), true);
+        updateCompareUI();
+        playTone('tap');
+      });
+
+      document.querySelectorAll('#tab-compare [data-pair]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var parts = btn.getAttribute('data-pair').split(',');
+          document.getElementById('select-left').value = parts[0];
+          document.getElementById('select-right').value = parts[1];
+          leftVp.setShape(getShape(parts[0]), true);
+          rightVp.setShape(getShape(parts[1]), true);
+          updateCompareUI();
+          playTone('pop');
+        });
+      });
+
+      document.getElementById('btn-sync-rot').addEventListener('click', function () {
+        syncRotate = !syncRotate;
+        this.classList.toggle('active', syncRotate);
+        playTone('tap');
+      });
+      document.getElementById('btn-cmp-upright').addEventListener('click', function () {
+        leftVp.applyPreset('upright');
+        rightVp.applyPreset('upright');
+        playTone('pop');
+      });
+      document.getElementById('btn-cmp-xray').addEventListener('click', function () {
+        var next = !leftVp.state.xray;
+        leftVp.state.xray = next;
+        rightVp.state.xray = next;
+        this.classList.toggle('active', next);
+        playTone('tap');
+      });
+      document.getElementById('btn-cmp-base').addEventListener('click', function () {
+        var next = !leftVp.state.highlightBase;
+        leftVp.state.highlightBase = next;
+        rightVp.state.highlightBase = next;
+        this.classList.toggle('active-gold', next);
+        playTone('tap');
+      });
+
+      /* ---------------- Tab 3: Textbook p.42 Sorting Challenge ---------------- */
+      function renderSortUI() {
+        var tray = document.getElementById('sort-tray');
+        var bins = document.getElementById('sort-bins');
+        var ansPanel = document.getElementById('sort-answer-panel');
+        var remaining = SHAPES.filter(function (s) { return !sortPlaced[s.id]; });
+
+        if (!sortSelectedId || sortPlaced[sortSelectedId]) {
+          sortSelectedId = remaining.length ? remaining[0].id : null;
+        }
+
+        if (sortSelectedId) {
+          var selShape = getShape(sortSelectedId);
+          document.getElementById('sort-preview-pill').textContent = '圖形 ' + selShape.id;
+          sortVp.setShape(selShape, false);
+        }
+
+        tray.innerHTML = '';
+        if (remaining.length === 0) {
+          var done = document.createElement('div');
+          done.className = 'sort-msg success';
+          done.style.gridColumn = '1 / -1';
+          done.textContent = '🎉 太厲害！課本第 42 頁全部 14 個立體圖形（A–N）成功分成 5 大類喇！';
+          tray.appendChild(done);
+          showAllAnswers = true;
+        } else {
+          remaining.forEach(function (sh) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'sort-item-btn' + (sh.id === sortSelectedId ? ' selected' : '');
+            var img = document.createElement('img');
+            img.src = thumbUrls[sh.id];
+            img.alt = '圖形 ' + sh.id;
+            img.style.width = '46px';
+            img.style.height = '46px';
+            var sp = document.createElement('span');
+            sp.textContent = '圖形 ' + sh.id;
+            b.appendChild(img);
+            b.appendChild(sp);
+            b.addEventListener('click', function () {
+              sortSelectedId = sh.id;
+              sortVp.setShape(sh, true);
+              playTone('tap');
+              renderSortUI();
+            });
+            tray.appendChild(b);
+          });
+        }
+
+        bins.innerHTML = '';
+        Object.keys(CAT_META).forEach(function (cat) {
+          var inBin = SHAPES.filter(function (s) { return sortPlaced[s.id] === cat; });
+          var bin = document.createElement('button');
+          bin.type = 'button';
+          bin.className = 'sort-bin';
+          bin.innerHTML =
+            '<div class="bin-header">' + cat + ' (' + inBin.length + ')</div>' +
+            '<div class="bin-desc">' + CAT_META[cat].desc + '</div>';
+
+          var list = document.createElement('div');
+          list.className = 'bin-items';
+          inBin.forEach(function (it) {
+            var chip = document.createElement('span');
+            chip.className = 'bin-chip';
+            var im = document.createElement('img');
+            im.src = thumbUrls[it.id];
+            im.alt = it.id;
+            chip.appendChild(im);
+            chip.appendChild(document.createTextNode(it.id));
+            list.appendChild(chip);
+          });
+          bin.appendChild(list);
+
+          bin.addEventListener('click', function () {
+            if (!sortSelectedId) return;
+            var target = getShape(sortSelectedId);
+            var msgEl = document.getElementById('sort-msg');
+            if (target.cat === cat) {
+              sortPlaced[target.id] = cat;
+              msgEl.className = 'sort-msg success';
+              msgEl.textContent = '✅ 答啱喇！圖形 ' + target.id + '（' + target.name + '）屬於【' + cat + '】！';
+              playTone('success');
+              speakText('圖形 ' + target.id + ' 係' + cat);
+              var nextRem = SHAPES.filter(function (s) { return !sortPlaced[s.id]; });
+              if (nextRem.length) {
+                sortSelectedId = nextRem[0].id;
+                sortVp.setShape(getShape(sortSelectedId), true);
+              }
+            } else {
+              msgEl.className = 'sort-msg gentle';
+              msgEl.textContent = '💡 再用滑鼠轉轉圖形 ' + target.id + ' 望清楚！提示：' + target.apexText + '；' + target.baseText + '。';
+              playTone('gentle');
+            }
+            renderSortUI();
+          });
+
+          bins.appendChild(bin);
+        });
+
+        if (showAllAnswers) {
+          ansPanel.style.display = 'block';
+          var rows = Object.keys(CAT_META).map(function (cat) {
+            var members = SHAPES.filter(function (s) { return s.cat === cat; })
+              .map(function (s) { return '<strong>' + s.id + '</strong>（' + s.name + '）'; })
+              .join('、');
+            var count = SHAPES.filter(function (s) { return s.cat === cat; }).length;
+            return '<tr><td><strong>' + cat + '</strong></td><td>' + count + ' 個</td><td>' + members + '</td></tr>';
+          }).join('');
+          ansPanel.innerHTML =
+            '<table class="answer-table"><thead><tr><th>分類（共 5 類）</th><th>數量</th><th>課本 p.42 對應圖形</th></tr></thead><tbody>' +
+            rows + '</tbody></table>';
+        } else {
+          ansPanel.style.display = 'none';
+        }
+      }
+
+      document.getElementById('btn-sort-reset').addEventListener('click', function () {
+        sortPlaced = {};
+        sortSelectedId = 'A';
+        showAllAnswers = false;
+        var msgEl = document.getElementById('sort-msg');
+        msgEl.className = 'sort-msg';
+        msgEl.textContent = '新挑戰開始！點選圖形再用滑鼠轉一轉，放入正確的分類箱。';
+        sortVp.setShape(getShape('A'), true);
+        renderSortUI();
+        playTone('tap');
+      });
+
+      document.getElementById('btn-sort-answers').addEventListener('click', function () {
+        showAllAnswers = !showAllAnswers;
+        this.textContent = showAllAnswers ? '🙈 收起分類答案' : '📋 查看完整分類答案';
+        renderSortUI();
+        playTone('tap');
+      });
+
+      document.getElementById('btn-sort-upright').addEventListener('click', function () {
+        sortVp.applyPreset('upright');
+        playTone('pop');
+      });
+      document.getElementById('btn-sort-xray').addEventListener('click', function () {
+        sortVp.state.xray = !sortVp.state.xray;
+        this.classList.toggle('active', sortVp.state.xray);
+        playTone('tap');
+      });
+      document.getElementById('btn-sort-base').addEventListener('click', function () {
+        sortVp.state.highlightBase = !sortVp.state.highlightBase;
+        this.classList.toggle('active-gold', sortVp.state.highlightBase);
+        playTone('tap');
+      });
+
+      /* ---------------- Navigation Tabs & Header Controls ---------------- */
+      document.querySelectorAll('.mode-tab').forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+          var target = tabBtn.getAttribute('data-tab');
+          document.querySelectorAll('.mode-tab').forEach(function (b) { b.classList.remove('active'); });
+          tabBtn.classList.add('active');
+          document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+          document.getElementById('tab-' + target).classList.add('active');
+          // Explicitly resize canvases after un-hiding tab
+          requestAnimationFrame(function () {
+            mainVp.resize();
+            leftVp.resize();
+            rightVp.resize();
+            sortVp.resize();
+          });
+          playTone('tap');
+        });
+      });
+
+      document.querySelectorAll('.lang-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          voiceLang = btn.getAttribute('data-lang');
+          document.querySelectorAll('.lang-opt').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          playTone('tap');
+        });
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        this.textContent = soundEnabled ? '🔔 音效：開' : '🔕 音效：關';
+      });
+
+      /* ---------------- Initial Render ---------------- */
+      renderShapeStrip();
+      updateMainInfo();
+      renderSortUI();
+    })();
+  </script>
+</body>
+</html>
